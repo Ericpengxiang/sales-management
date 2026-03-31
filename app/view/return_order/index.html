@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>退货管理 - 销售管理系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#111827;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#2563eb;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.admin-info{font-size:13px;color:#9ca3af}.admin-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.main{flex:1;padding:24px 28px 40px;min-width:0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:22px;font-weight:700;color:#111827}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-success{background:#10b981;color:#fff}.btn-success:hover{background:#059669}
+.btn-danger{background:#ef4444;color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
+.filter-bar{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:1px solid #e5e7eb}
+.filter-bar input,.filter-bar select{padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9fafb;padding:10px 12px;text-align:left;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#374151}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-pending{background:#fef3c7;color:#92400e}.badge-approved{background:#d1fae5;color:#065f46}.badge-rejected{background:#fee2e2;color:#991b1b}
+.amount{font-weight:600;color:#ef4444}
+.actions{display:flex;gap:6px}
+.pagination{margin-top:16px;display:flex;gap:6px;justify-content:flex-end}
+.pagination a,.pagination span{padding:6px 12px;border-radius:6px;font-size:13px;border:1px solid #e5e7eb;background:#fff;color:#374151}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;padding:28px;width:440px;max-width:95vw}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px}
+.form-group{margin-bottom:14px}.form-label{font-size:13px;font-weight:500;color:#374151;margin-bottom:6px;display:block}
+.form-control{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+.form-control:focus{border-color:#2563eb}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:8px;font-size:14px;z-index:9999;display:none}
+.toast.success{background:#10b981;color:#fff}.toast.error{background:#ef4444;color:#fff}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+    <div class="nav-section">主菜单</div>
+    <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+    <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+    <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+    <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+    <div class="nav-section">采购管理</div>
+    <a class="nav-item" href="/supplier"><span class="nav-icon">🏭</span>供应商管理</a>
+    <a class="nav-item" href="/stockIn"><span class="nav-icon">📥</span>库存入库</a>
+    <div class="nav-section">售后管理</div>
+    <a class="nav-item active" href="/returnOrder"><span class="nav-icon">↩️</span>退货管理</a>
+    <div class="nav-section">数据分析</div>
+    <a class="nav-item" href="/report"><span class="nav-icon">📈</span>销售报表</a>
+    <div class="nav-section">系统管理</div>
+    <a class="nav-item" href="/notice"><span class="nav-icon">🔔</span>消息通知</a>
+    <a class="nav-item" href="/salesperson"><span class="nav-icon">👤</span>销售员管理</a>
+    <div class="sidebar-footer">
+        <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+        <a class="logout-btn" href="/login/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="top-bar">
+        <div class="page-title">退货管理</div>
+    </div>
+    <div class="filter-bar">
+        <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="text" name="keyword" placeholder="搜索订单号/客户/销售员" value="{$keyword}" style="width:220px">
+            <select name="status">
+                <option value="">全部状态</option>
+                <option value="0" {if condition="$status === '0'"}selected{/if}>待审核</option>
+                <option value="1" {if condition="$status === '1'"}selected{/if}>已批准</option>
+                <option value="2" {if condition="$status === '2'"}selected{/if}>已拒绝</option>
+            </select>
+            <button type="submit" class="btn btn-outline btn-sm" style="background:#2563eb;color:#fff;border:none">搜索</button>
+            <a href="/returnOrder" class="btn btn-outline btn-sm">重置</a>
+        </form>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>订单编号</th><th>客户</th><th>销售员</th><th>退货金额</th><th>退货原因</th><th>状态</th><th>申请时间</th><th>管理员备注</th><th>操作</th></tr></thead>
+                <tbody>
+                {volist name="list" id="row"}
+                <tr>
+                    <td>{$row.id}</td>
+                    <td style="font-family:monospace;font-size:12px">{$row.order_no}</td>
+                    <td>{$row.customer_name}</td>
+                    <td>{$row.salesperson_name}</td>
+                    <td class="amount">¥{:number_format($row['return_amount'],2)}</td>
+                    <td style="max-width:150px">{$row.reason}</td>
+                    <td>
+                        {if condition="$row['status'] == 0"}<span class="badge badge-pending">待审核</span>
+                        {elseif condition="$row['status'] == 1"}<span class="badge badge-approved">已批准</span>
+                        {else}<span class="badge badge-rejected">已拒绝</span>{/if}
+                    </td>
+                    <td style="white-space:nowrap">{$row.apply_time}</td>
+                    <td style="max-width:120px;color:#6b7280">{$row.admin_remark|default='—'}</td>
+                    <td>
+                        {if condition="$row['status'] == 0"}
+                        <div class="actions">
+                            <button class="btn btn-success btn-sm" onclick="review({$row.id},1)">批准</button>
+                            <button class="btn btn-danger btn-sm" onclick="review({$row.id},2)">拒绝</button>
+                        </div>
+                        {else}—{/if}
+                    </td>
+                </tr>
+                {/volist}
+                {if condition="count($list) == 0"}
+                <tr><td colspan="10" style="text-align:center;padding:40px;color:#9ca3af">暂无退货申请</td></tr>
+                {/if}
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">{$list|raw}</div>
+    </div>
+</main>
+</div>
+<div class="modal" id="reviewModal">
+<div class="modal-box">
+    <div class="modal-title" id="reviewTitle">审核退货申请</div>
+    <input type="hidden" id="reviewId"><input type="hidden" id="reviewAction">
+    <div class="form-group">
+        <label class="form-label">管理员备注（可选）</label>
+        <textarea class="form-control" id="reviewRemark" rows="3" placeholder="填写审核意见..."></textarea>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeReview()">取消</button>
+        <button class="btn" id="confirmBtn" onclick="confirmReview()">确认</button>
+    </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>{t.style.display='none'},2500);}
+function review(id,action){
+    document.getElementById('reviewId').value=id;
+    document.getElementById('reviewAction').value=action;
+    document.getElementById('reviewRemark').value='';
+    const btn=document.getElementById('confirmBtn');
+    if(action==1){document.getElementById('reviewTitle').textContent='批准退货申请';btn.style.background='#10b981';btn.style.color='#fff';}
+    else{document.getElementById('reviewTitle').textContent='拒绝退货申请';btn.style.background='#ef4444';btn.style.color='#fff';}
+    document.getElementById('reviewModal').classList.add('show');
+}
+function closeReview(){document.getElementById('reviewModal').classList.remove('show');}
+async function confirmReview(){
+    const body=new URLSearchParams({id:document.getElementById('reviewId').value,action:document.getElementById('reviewAction').value,remark:document.getElementById('reviewRemark').value});
+    const res=await fetch('/returnOrder/review',{method:'POST',body});
+    const d=await res.json();
+    if(d.code===0){showToast(d.msg);closeReview();setTimeout(()=>location.reload(),800);}
+    else showToast(d.msg,'error');
+}
+</script>
+</body>
+</html>

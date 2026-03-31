@@ -60,12 +60,20 @@
 <div class="layout">
     <aside class="sidebar">
         <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
-        <div class="nav-section">主菜单</div>
-        <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+                <div class="nav-section">主菜单</div>
+        <a class="nav-item active" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
         <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
         <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
-        <a class="nav-item active" href="/order"><span class="nav-icon">📋</span>订单管理</a>
-        <div class="sidebar-footer">
+        <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+        <div class="nav-section">供应链</div>
+        <a class="nav-item" href="/supplier"><span class="nav-icon">🏭</span>供应商管理</a>
+        <a class="nav-item" href="/stockIn"><span class="nav-icon">📥</span>库存入库</a>
+        <a class="nav-item" href="/returnOrder"><span class="nav-icon">↩️</span>退货管理</a>
+        <div class="nav-section">数据与人员</div>
+        <a class="nav-item" href="/report"><span class="nav-icon">📊</span>销售报表</a>
+        <a class="nav-item" href="/salesperson"><span class="nav-icon">👤</span>销售员管理</a>
+        <a class="nav-item" href="/notice"><span class="nav-icon">🔔</span>消息通知</a>
+        <div class="nav-section">        <div class="sidebar-footer">
             <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
             <a class="logout-btn" href="/login/logout">退出登录</a>
         </div>

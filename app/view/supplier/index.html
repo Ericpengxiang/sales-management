@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>供应商管理 - 销售管理系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#111827;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#2563eb;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.admin-info{font-size:13px;color:#9ca3af}.admin-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.logout-btn:hover{background:rgba(239,68,68,.25)}.main{flex:1;padding:24px 28px 40px;min-width:0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:22px;font-weight:700;color:#111827}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:#2563eb;color:#fff}.btn-primary:hover{background:#1d4ed8}
+.btn-danger{background:#ef4444;color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
+.filter-bar{background:#fff;border-radius:12px;padding:16px 20px;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:1px solid #e5e7eb}
+.filter-bar input,.filter-bar select{padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none}
+.filter-bar input:focus,.filter-bar select:focus{border-color:#2563eb}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9fafb;padding:10px 12px;text-align:left;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#374151}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-active{background:#d1fae5;color:#065f46}.badge-inactive{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:6px}
+.pagination{margin-top:16px;display:flex;gap:6px;justify-content:flex-end}
+.pagination a,.pagination span{padding:6px 12px;border-radius:6px;font-size:13px;border:1px solid #e5e7eb;background:#fff;color:#374151}
+.pagination .active{background:#2563eb;color:#fff;border-color:#2563eb}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;padding:28px;width:480px;max-width:95vw}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px;color:#111827}
+.form-group{margin-bottom:16px}.form-label{font-size:13px;font-weight:500;color:#374151;margin-bottom:6px;display:block}
+.form-control{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+.form-control:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:8px;font-size:14px;z-index:9999;display:none;animation:fadeIn .3s}
+.toast.success{background:#10b981;color:#fff}.toast.error{background:#ef4444;color:#fff}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+    <div class="nav-section">主菜单</div>
+    <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+    <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+    <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+    <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+    <div class="nav-section">采购管理</div>
+    <a class="nav-item active" href="/supplier"><span class="nav-icon">🏭</span>供应商管理</a>
+    <a class="nav-item" href="/stockIn"><span class="nav-icon">📥</span>库存入库</a>
+    <div class="nav-section">售后管理</div>
+    <a class="nav-item" href="/returnOrder"><span class="nav-icon">↩️</span>退货管理</a>
+    <div class="nav-section">数据分析</div>
+    <a class="nav-item" href="/report"><span class="nav-icon">📈</span>销售报表</a>
+    <div class="nav-section">系统管理</div>
+    <a class="nav-item" href="/notice"><span class="nav-icon">🔔</span>消息通知</a>
+    <a class="nav-item" href="/salesperson"><span class="nav-icon">👤</span>销售员管理</a>
+    <div class="sidebar-footer">
+        <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+        <a class="logout-btn" href="/login/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="top-bar">
+        <div class="page-title">供应商管理</div>
+        <button class="btn btn-primary" onclick="openAdd()">➕ 新增供应商</button>
+    </div>
+    <div class="filter-bar">
+        <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="text" name="keyword" placeholder="搜索供应商名/联系人/电话" value="{$keyword}" style="width:240px">
+            <select name="status">
+                <option value="">全部状态</option>
+                <option value="1" {if condition="$status === '1'"}selected{/if}>启用</option>
+                <option value="0" {if condition="$status === '0'"}selected{/if}>禁用</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+            <a href="/supplier" class="btn btn-outline btn-sm">重置</a>
+        </form>
+    </div>
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>供应商名称</th><th>联系人</th><th>电话</th><th>邮箱</th><th>地址</th><th>状态</th><th>备注</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                {volist name="list" id="row"}
+                <tr>
+                    <td>{$row.id}</td>
+                    <td><strong>{$row.name}</strong></td>
+                    <td>{$row.contact}</td>
+                    <td>{$row.phone}</td>
+                    <td>{$row.email}</td>
+                    <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{$row.address}</td>
+                    <td>
+                        {if condition="$row['status'] == 1"}
+                        <span class="badge badge-active">启用</span>
+                        {else}
+                        <span class="badge badge-inactive">禁用</span>
+                        {/if}
+                    </td>
+                    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{$row.remark}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-outline btn-sm" onclick="openEdit({$row.id},'{$row.name|escape}','{$row.contact|escape}','{$row.phone|escape}','{$row.email|escape}','{$row.address|escape}','{$row.remark|escape}',{$row.status})">编辑</button>
+                            <button class="btn btn-sm" style="background:{if condition="$row['status']==1"}#fef3c7;color:#92400e{else}#d1fae5;color:#065f46{/if}" onclick="toggleStatus({$row.id})">{if condition="$row['status']==1"}禁用{else}启用{/if}</button>
+                            <button class="btn btn-danger btn-sm" onclick="delSupplier({$row.id})">删除</button>
+                        </div>
+                    </td>
+                </tr>
+                {/volist}
+                {if condition="count($list) == 0"}
+                <tr><td colspan="9" style="text-align:center;padding:40px;color:#9ca3af">暂无供应商数据</td></tr>
+                {/if}
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination">{$list|raw}</div>
+    </div>
+</main>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal" id="formModal">
+<div class="modal-box">
+    <div class="modal-title" id="modalTitle">新增供应商</div>
+    <input type="hidden" id="editId" value="0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">供应商名称 <span style="color:red">*</span></label>
+            <input class="form-control" id="fName" placeholder="请输入供应商名称">
+        </div>
+        <div class="form-group">
+            <label class="form-label">联系人</label>
+            <input class="form-control" id="fContact" placeholder="联系人姓名">
+        </div>
+        <div class="form-group">
+            <label class="form-label">联系电话</label>
+            <input class="form-control" id="fPhone" placeholder="联系电话">
+        </div>
+        <div class="form-group">
+            <label class="form-label">邮箱</label>
+            <input class="form-control" id="fEmail" placeholder="邮箱地址">
+        </div>
+        <div class="form-group">
+            <label class="form-label">状态</label>
+            <select class="form-control" id="fStatus">
+                <option value="1">启用</option>
+                <option value="0">禁用</option>
+            </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">地址</label>
+            <input class="form-control" id="fAddress" placeholder="详细地址">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">备注</label>
+            <textarea class="form-control" id="fRemark" rows="2" placeholder="备注信息"></textarea>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveSupplier()">保存</button>
+    </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg, type='success'){
+    const t=document.getElementById('toast');
+    t.textContent=msg; t.className='toast '+type; t.style.display='block';
+    setTimeout(()=>{t.style.display='none'},2500);
+}
+function openAdd(){
+    document.getElementById('modalTitle').textContent='新增供应商';
+    document.getElementById('editId').value='0';
+    ['fName','fContact','fPhone','fEmail','fAddress','fRemark'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('fStatus').value='1';
+    document.getElementById('formModal').classList.add('show');
+}
+function openEdit(id,name,contact,phone,email,address,remark,status){
+    document.getElementById('modalTitle').textContent='编辑供应商';
+    document.getElementById('editId').value=id;
+    document.getElementById('fName').value=name;
+    document.getElementById('fContact').value=contact;
+    document.getElementById('fPhone').value=phone;
+    document.getElementById('fEmail').value=email;
+    document.getElementById('fAddress').value=address;
+    document.getElementById('fRemark').value=remark;
+    document.getElementById('fStatus').value=status;
+    document.getElementById('formModal').classList.add('show');
+}
+function closeModal(){ document.getElementById('formModal').classList.remove('show'); }
+async function saveSupplier(){
+    const id=document.getElementById('editId').value;
+    const url=id=='0'?'/supplier/add':'/supplier/edit/'+id;
+    const body=new URLSearchParams({
+        name:document.getElementById('fName').value,
+        contact:document.getElementById('fContact').value,
+        phone:document.getElementById('fPhone').value,
+        email:document.getElementById('fEmail').value,
+        address:document.getElementById('fAddress').value,
+        remark:document.getElementById('fRemark').value,
+        status:document.getElementById('fStatus').value,
+    });
+    const res=await fetch(url,{method:'POST',body});
+    const d=await res.json();
+    if(d.code===0){showToast(d.msg);closeModal();setTimeout(()=>location.reload(),800);}
+    else showToast(d.msg,'error');
+}
+async function toggleStatus(id){
+    const res=await fetch('/supplier/toggle',{method:'POST',body:new URLSearchParams({id})});
+    const d=await res.json();
+    if(d.code===0){showToast('操作成功');setTimeout(()=>location.reload(),800);}
+    else showToast(d.msg,'error');
+}
+async function delSupplier(id){
+    if(!confirm('确定删除该供应商吗？'))return;
+    const res=await fetch('/supplier/delete',{method:'POST',body:new URLSearchParams({id})});
+    const d=await res.json();
+    if(d.code===0){showToast('删除成功');setTimeout(()=>location.reload(),800);}
+    else showToast(d.msg,'error');
+}
+</script>
+</body>
+</html>

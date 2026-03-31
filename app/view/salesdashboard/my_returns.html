@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>退货申请 - 销售员工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#0f172a;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#7c3aed;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.sales-info{font-size:13px;color:#9ca3af}.sales-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.main{flex:1;padding:24px 28px 40px;min-width:0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:22px;font-weight:700;color:#111827}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:#7c3aed;color:#fff}.btn-primary:hover{background:#6d28d9}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
+.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9fafb;padding:10px 12px;text-align:left;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#374151}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-pending{background:#fef3c7;color:#92400e}.badge-approved{background:#d1fae5;color:#065f46}.badge-rejected{background:#fee2e2;color:#991b1b}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.modal.show{display:flex}.modal-box{background:#fff;border-radius:16px;padding:28px;width:480px;max-width:95vw}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px}
+.form-group{margin-bottom:16px}.form-label{font-size:13px;font-weight:500;color:#374151;margin-bottom:6px;display:block}
+.form-control{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+.form-control:focus{border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:8px;font-size:14px;z-index:9999;display:none}
+.toast.success{background:#10b981;color:#fff}.toast.error{background:#ef4444;color:#fff}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management · 销售员端</span></div>
+    <div class="nav-section">工作台</div>
+    <a class="nav-item" href="/salesDashboard"><span class="nav-icon">🏠</span>我的工作台</a>
+    <a class="nav-item" href="/salesDashboard/myOrders"><span class="nav-icon">📋</span>我的订单</a>
+    <a class="nav-item" href="/salesDashboard/createOrder"><span class="nav-icon">➕</span>新建订单</a>
+    <div class="nav-section">售后</div>
+    <a class="nav-item active" href="/salesDashboard/myReturns"><span class="nav-icon">↩️</span>退货申请</a>
+    <div class="nav-section">消息</div>
+    <a class="nav-item" href="/salesDashboard/notices"><span class="nav-icon">🔔</span>消息通知</a>
+    <div class="sidebar-footer">
+        <div class="sales-info"><strong>{$salesName}</strong>销售员</div>
+        <a class="logout-btn" href="/salesLogin/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="top-bar">
+        <div class="page-title">↩️ 退货申请</div>
+        <button class="btn btn-primary" onclick="openAdd()">➕ 申请退货</button>
+    </div>
+    <div class="card">
+        <table id="returnTable">
+            <thead><tr><th>ID</th><th>关联订单</th><th>客户</th><th>退货金额</th><th>原因</th><th>状态</th><th>申请时间</th></tr></thead>
+            <tbody id="returnBody"><tr><td colspan="7" style="text-align:center;padding:40px;color:#9ca3af">加载中...</td></tr></tbody>
+        </table>
+    </div>
+</main>
+</div>
+<!-- 申请退货弹窗 -->
+<div class="modal" id="addModal">
+<div class="modal-box">
+    <div class="modal-title">↩️ 申请退货</div>
+    <div class="form-group">
+        <label class="form-label">关联订单 <span style="color:red">*</span></label>
+        <select class="form-control" id="rOrderId"><option value="">请选择订单</option></select>
+    </div>
+    <div class="form-group">
+        <label class="form-label">退货金额（元）</label>
+        <input class="form-control" id="rAmount" type="number" min="0" step="0.01" placeholder="如不填则全额退款">
+    </div>
+    <div class="form-group">
+        <label class="form-label">退货原因 <span style="color:red">*</span></label>
+        <textarea class="form-control" id="rReason" rows="3" placeholder="请说明退货原因..."></textarea>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeAdd()">取消</button>
+        <button class="btn btn-primary" onclick="submitReturn()">提交申请</button>
+    </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function showToast(msg,type='success'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type;t.style.display='block';setTimeout(()=>{t.style.display='none'},2500);}
+
+async function loadReturns(){
+    const res=await fetch('/salesDashboard/myReturnsJson');
+    const d=await res.json();
+    const tbody=document.getElementById('returnBody');
+    if(!d.data||!d.data.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:40px;color:#9ca3af">暂无退货申请</td></tr>';return;}
+    const statusMap={pending:'<span class="badge badge-pending">待审核</span>',approved:'<span class="badge badge-approved">已批准</span>',rejected:'<span class="badge badge-rejected">已驳回</span>'};
+    tbody.innerHTML=d.data.map(r=>`<tr>
+        <td>${r.id}</td>
+        <td style="font-family:monospace;font-size:12px">${r.order_no||'-'}</td>
+        <td>${r.customer_name||'-'}</td>
+        <td style="font-weight:600;color:#7c3aed">¥${parseFloat(r.amount||0).toFixed(2)}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.reason}</td>
+        <td>${statusMap[r.status]||r.status}</td>
+        <td style="white-space:nowrap">${r.create_time}</td>
+    </tr>`).join('');
+}
+
+async function loadMyOrders(){
+    const res=await fetch('/salesDashboard/myOrdersJson?page=1');
+    const d=await res.json();
+    const sel=document.getElementById('rOrderId');
+    if(d.data){
+        d.data.filter(o=>o.status==='done').forEach(o=>{
+            const opt=document.createElement('option');
+            opt.value=o.id;
+            opt.textContent=`${o.order_no} - ${o.customer_name} (¥${o.total_amount})`;
+            sel.appendChild(opt);
+        });
+    }
+}
+
+function openAdd(){document.getElementById('addModal').classList.add('show');}
+function closeAdd(){document.getElementById('addModal').classList.remove('show');}
+
+async function submitReturn(){
+    const orderId=document.getElementById('rOrderId').value;
+    const reason=document.getElementById('rReason').value;
+    const amount=document.getElementById('rAmount').value;
+    if(!orderId||!reason){showToast('请填写完整信息','error');return;}
+    const body=new URLSearchParams({order_id:orderId,reason,amount:amount||0});
+    const res=await fetch('/salesDashboard/submitReturn',{method:'POST',body});
+    const d=await res.json();
+    if(d.code===0){showToast(d.msg);closeAdd();loadReturns();}
+    else showToast(d.msg,'error');
+}
+
+loadReturns();
+loadMyOrders();
+</script>
+</body>
+</html>

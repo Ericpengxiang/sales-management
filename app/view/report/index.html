@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>销售报表 - 销售管理系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#111827;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#2563eb;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.admin-info{font-size:13px;color:#9ca3af}.admin-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.main{flex:1;padding:24px 28px 40px;min-width:0}
+.page-title{font-size:22px;font-weight:700;color:#111827;margin-bottom:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:20px;display:flex;align-items:center;gap:16px}
+.stat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.stat-icon.blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}.stat-icon.green{background:linear-gradient(135deg,#10b981,#059669)}
+.stat-icon.orange{background:linear-gradient(135deg,#f59e0b,#d97706)}.stat-icon.purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.stat-info{flex:1}.stat-label{font-size:13px;color:#6b7280;margin-bottom:4px}.stat-value{font-size:24px;font-weight:700;color:#111827}
+.stat-sub{font-size:12px;color:#9ca3af;margin-top:4px}
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:18px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:20px}
+.card-title{font-size:15px;font-weight:600;color:#111827;margin-bottom:16px}
+.chart-box{height:300px}
+.filter-bar{background:#fff;border-radius:12px;padding:14px 20px;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;border:1px solid #e5e7eb}
+.filter-bar select,.filter-bar input{padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;outline:none}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none}
+.btn-primary{background:#2563eb;color:#fff}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f9fafb;padding:10px 12px;text-align:left;font-weight:600;color:#6b7280;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #f3f4f6;color:#374151}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f9fafb}
+.amount{font-weight:600;color:#2563eb}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700}
+.rank-1{background:#fbbf24;color:#fff}.rank-2{background:#9ca3af;color:#fff}.rank-3{background:#d97706;color:#fff}.rank-n{background:#f3f4f6;color:#6b7280}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+    <div class="nav-section">主菜单</div>
+    <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+    <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+    <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+    <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+    <div class="nav-section">采购管理</div>
+    <a class="nav-item" href="/supplier"><span class="nav-icon">🏭</span>供应商管理</a>
+    <a class="nav-item" href="/stockIn"><span class="nav-icon">📥</span>库存入库</a>
+    <div class="nav-section">售后管理</div>
+    <a class="nav-item" href="/returnOrder"><span class="nav-icon">↩️</span>退货管理</a>
+    <div class="nav-section">数据分析</div>
+    <a class="nav-item active" href="/report"><span class="nav-icon">📈</span>销售报表</a>
+    <div class="nav-section">系统管理</div>
+    <a class="nav-item" href="/notice"><span class="nav-icon">🔔</span>消息通知</a>
+    <a class="nav-item" href="/salesperson"><span class="nav-icon">👤</span>销售员管理</a>
+    <div class="sidebar-footer">
+        <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+        <a class="logout-btn" href="/login/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="page-title">📈 销售报表</div>
+    <!-- 汇总统计 -->
+    <div class="stats">
+        <div class="stat-card"><div class="stat-icon blue">💰</div><div class="stat-info"><div class="stat-label">本月销售额</div><div class="stat-value">¥{:number_format($monthAmount,0)}</div><div class="stat-sub">上月 ¥{:number_format($lastMonthAmount,0)}</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">📋</div><div class="stat-info"><div class="stat-label">本月订单数</div><div class="stat-value">{$monthOrders}</div><div class="stat-sub">上月 {$lastMonthOrders} 单</div></div></div>
+        <div class="stat-card"><div class="stat-icon orange">👥</div><div class="stat-info"><div class="stat-label">本月新客户</div><div class="stat-value">{$monthNewCustomers}</div><div class="stat-sub">累计 {$totalCustomers} 人</div></div></div>
+        <div class="stat-card"><div class="stat-icon purple">👤</div><div class="stat-info"><div class="stat-label">活跃销售员</div><div class="stat-value">{$activeSalesperson}</div><div class="stat-sub">本月有成交</div></div></div>
+    </div>
+    <!-- 图表区 -->
+    <div class="charts-row">
+        <div class="card">
+            <div class="card-title">近12个月销售趋势</div>
+            <div class="chart-box" id="trendChart"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">产品销售占比 Top5</div>
+            <div class="chart-box" id="pieChart"></div>
+        </div>
+    </div>
+    <div class="charts-row">
+        <!-- 销售员排行 -->
+        <div class="card">
+            <div class="card-title">销售员业绩排行（本月）</div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>排名</th><th>销售员</th><th>订单数</th><th>销售额</th><th>客户数</th></tr></thead>
+                    <tbody>
+                    {volist name="salespersonRank" id="row" key="i"}
+                    <tr>
+                        <td><span class="rank {if condition="$i==0"}rank-1{elseif condition="$i==1"}rank-2{elseif condition="$i==2"}rank-3{else}rank-n{/if}">{$i+1}</span></td>
+                        <td><strong>{$row.name}</strong></td>
+                        <td>{$row.order_count}</td>
+                        <td class="amount">¥{:number_format($row['total_amount'],0)}</td>
+                        <td>{$row.customer_count}</td>
+                    </tr>
+                    {/volist}
+                    {if condition="count($salespersonRank) == 0"}
+                    <tr><td colspan="5" style="text-align:center;padding:30px;color:#9ca3af">暂无数据</td></tr>
+                    {/if}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- 产品销量排行 -->
+        <div class="card">
+            <div class="card-title">产品销量排行（本月）</div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>排名</th><th>产品名称</th><th>销量</th><th>销售额</th></tr></thead>
+                    <tbody>
+                    {volist name="productRank" id="row" key="i"}
+                    <tr>
+                        <td><span class="rank {if condition="$i==0"}rank-1{elseif condition="$i==1"}rank-2{elseif condition="$i==2"}rank-3{else}rank-n{/if}">{$i+1}</span></td>
+                        <td>{$row.product_name}</td>
+                        <td style="font-weight:600">{$row.total_qty}</td>
+                        <td class="amount">¥{:number_format($row['total_amount'],0)}</td>
+                    </tr>
+                    {/volist}
+                    {if condition="count($productRank) == 0"}
+                    <tr><td colspan="4" style="text-align:center;padding:30px;color:#9ca3af">暂无数据</td></tr>
+                    {/if}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</div>
+<script>
+const trendData = {$trendData};
+const pieData = {$pieData};
+// 趋势图
+const trendChart = echarts.init(document.getElementById('trendChart'));
+trendChart.setOption({
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:trendData.map(d=>d.month),axisLabel:{fontSize:11}},
+    yAxis:{type:'value',axisLabel:{formatter:v=>'¥'+v.toLocaleString()}},
+    series:[{name:'销售额',type:'bar',data:trendData.map(d=>d.amount),itemStyle:{color:'#2563eb',borderRadius:[4,4,0,0]},label:{show:true,position:'top',fontSize:10,formatter:p=>'¥'+Math.round(p.value).toLocaleString()}}]
+});
+// 饼图
+const pieChart = echarts.init(document.getElementById('pieChart'));
+pieChart.setOption({
+    tooltip:{trigger:'item',formatter:'{b}: ¥{c} ({d}%)'},
+    legend:{bottom:0,textStyle:{fontSize:11}},
+    series:[{type:'pie',radius:['40%','70%'],center:['50%','45%'],data:pieData.map(d=>({name:d.product_name,value:parseFloat(d.total_amount)})),label:{fontSize:11}}]
+});
+window.addEventListener('resize',()=>{trendChart.resize();pieChart.resize();});
+</script>
+</body>
+</html>

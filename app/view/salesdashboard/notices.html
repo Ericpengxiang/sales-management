@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>消息通知 - 销售员工作台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#0f172a;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#7c3aed;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.sales-info{font-size:13px;color:#9ca3af}.sales-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.main{flex:1;padding:24px 28px 40px;min-width:0}
+.page-title{font-size:22px;font-weight:700;color:#111827;margin-bottom:20px}
+.notice-card{background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:20px 24px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:box-shadow .15s}
+.notice-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.notice-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.notice-title{font-size:16px;font-weight:600;color:#111827;display:flex;align-items:center;gap:8px}
+.notice-dot{width:8px;height:8px;border-radius:50%;background:#7c3aed;flex-shrink:0}
+.notice-time{font-size:12px;color:#9ca3af}
+.notice-content{font-size:14px;color:#374151;line-height:1.7;white-space:pre-wrap}
+.empty{text-align:center;padding:60px;color:#9ca3af;font-size:14px}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management · 销售员端</span></div>
+    <div class="nav-section">工作台</div>
+    <a class="nav-item" href="/salesDashboard"><span class="nav-icon">🏠</span>我的工作台</a>
+    <a class="nav-item" href="/salesDashboard/myOrders"><span class="nav-icon">📋</span>我的订单</a>
+    <a class="nav-item" href="/salesDashboard/createOrder"><span class="nav-icon">➕</span>新建订单</a>
+    <div class="nav-section">售后</div>
+    <a class="nav-item" href="/salesDashboard/myReturns"><span class="nav-icon">↩️</span>退货申请</a>
+    <div class="nav-section">消息</div>
+    <a class="nav-item active" href="/salesDashboard/notices"><span class="nav-icon">🔔</span>消息通知</a>
+    <div class="sidebar-footer">
+        <div class="sales-info"><strong>{$salesName}</strong>销售员</div>
+        <a class="logout-btn" href="/salesLogin/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="page-title">🔔 消息通知</div>
+    {if condition="count($list) > 0"}
+    {volist name="list" id="n"}
+    <div class="notice-card">
+        <div class="notice-header">
+            <div class="notice-title"><span class="notice-dot"></span>{$n.title}</div>
+            <div class="notice-time">{$n.create_time}</div>
+        </div>
+        <div class="notice-content">{$n.content}</div>
+    </div>
+    {/volist}
+    {else}
+    <div class="empty">📭 暂无消息通知</div>
+    {/if}
+</main>
+</div>
+</body>
+</html>

@@ -25,12 +25,29 @@ class SalesDashboard extends \app\BaseController
         if ($auth) return $auth;
 
         $salesId = Session::get('sales_id');
+        $salesName = Session::get('sales_name') ?: '销售员';
 
-        // 我的订单统计
+        $now = time();
+        $monthStart = mktime(0, 0, 0, (int)date('n'), 1);
+        $lastMonthStart = mktime(0, 0, 0, (int)date('n') - 1, 1);
+        $lastMonthEnd = $monthStart - 1;
+
+        $monthAmount = Db::name('orders')->where('salesperson_id', $salesId)->where('status', 'done')->where('create_time', '>=', $monthStart)->sum('total_amount') ?: 0;
+        $lastMonthAmount = Db::name('orders')->where('salesperson_id', $salesId)->where('status', 'done')->where('create_time', 'between', [$lastMonthStart, $lastMonthEnd])->sum('total_amount') ?: 0;
+        $monthOrders = Db::name('orders')->where('salesperson_id', $salesId)->where('create_time', '>=', $monthStart)->count();
         $totalOrders = Db::name('orders')->where('salesperson_id', $salesId)->count();
-        $pendingOrders = Db::name('orders')->where('salesperson_id', $salesId)->where('review_status', 0)->count();
-        $approvedOrders = Db::name('orders')->where('salesperson_id', $salesId)->where('review_status', 1)->count();
-        $totalAmount = Db::name('orders')->where('salesperson_id', $salesId)->where('review_status', 1)->sum('total_amount');
+        $pendingOrders = Db::name('orders')->where('salesperson_id', $salesId)->where('status', 'pending')->count();
+        $myCustomers = Db::name('orders')->where('salesperson_id', $salesId)->distinct(true)->count('customer_id');
+        $newCustomers = Db::name('orders')->where('salesperson_id', $salesId)->where('create_time', '>=', $monthStart)->distinct(true)->count('customer_id');
+
+        // 近6个月趋势
+        $myTrend = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $ts = mktime(0, 0, 0, (int)date('n') - $i, 1);
+            $te = mktime(0, 0, 0, (int)date('n') - $i + 1, 1) - 1;
+            $amt = Db::name('orders')->where('salesperson_id', $salesId)->where('status', 'done')->where('create_time', 'between', [$ts, $te])->sum('total_amount') ?: 0;
+            $myTrend[] = ['month' => date('Y-m', $ts), 'amount' => round((float)$amt, 2)];
+        }
 
         // 最近5条订单
         $recentOrders = Db::name('orders')->alias('o')
@@ -41,12 +58,29 @@ class SalesDashboard extends \app\BaseController
             ->limit(5)
             ->select()->toArray();
 
+        // 最新通知
+        $notices = Db::name('notices')->where('target', 'all')->order('id', 'desc')->limit(5)->select()->toArray();
+        foreach ($notices as &$n) {
+            $n['create_time'] = date('Y-m-d H:i', is_numeric($n['create_time']) ? (int)$n['create_time'] : strtotime($n['create_time']));
+        }
+
+        // 未读通知数
+        $unreadCount = Db::name('notices')->where('target', 'all')->count();
+
         View::assign([
-            'totalOrders'   => $totalOrders,
-            'pendingOrders' => $pendingOrders,
-            'approvedOrders'=> $approvedOrders,
-            'totalAmount'   => number_format((float)$totalAmount, 2),
-            'recentOrders'  => $recentOrders,
+            'salesName'       => $salesName,
+            'today'           => date('Y年m月d日'),
+            'monthAmount'     => $monthAmount,
+            'lastMonthAmount' => $lastMonthAmount,
+            'monthOrders'     => $monthOrders,
+            'totalOrders'     => $totalOrders,
+            'pendingOrders'   => $pendingOrders,
+            'myCustomers'     => $myCustomers,
+            'newCustomers'    => $newCustomers,
+            'myTrend'         => json_encode($myTrend),
+            'recentOrders'    => $recentOrders,
+            'notices'         => $notices,
+            'unreadCount'     => $unreadCount,
         ]);
         return View::fetch();
     }
@@ -56,6 +90,7 @@ class SalesDashboard extends \app\BaseController
     {
         $auth = $this->checkAuth();
         if ($auth) return $auth;
+        View::assign(['salesName' => Session::get('sales_name') ?: '销售员']);
         return View::fetch();
     }
 
@@ -73,6 +108,9 @@ class SalesDashboard extends \app\BaseController
 
         $total = (clone $query)->count();
         $list = $query->order('o.id', 'desc')->page($page, $limit)->select()->toArray();
+        foreach ($list as &$row) {
+            $row['create_time'] = date('Y-m-d H:i', is_numeric($row['create_time']) ? (int)$row['create_time'] : strtotime($row['create_time']));
+        }
         return json(['code' => 0, 'msg' => '', 'count' => $total, 'data' => $list]);
     }
 
@@ -83,7 +121,11 @@ class SalesDashboard extends \app\BaseController
         if ($auth) return $auth;
         $customers = Db::name('customers')->where('status', 1)->field('id,name,company')->select()->toArray();
         $products = Db::name('products')->where('status', 1)->where('stock', '>', 0)->field('id,name,price,stock,unit')->select()->toArray();
-        View::assign(['customers' => $customers, 'products' => $products]);
+        View::assign([
+            'customers' => $customers,
+            'products'  => $products,
+            'salesName' => Session::get('sales_name') ?: '销售员',
+        ]);
         return View::fetch();
     }
 
@@ -124,10 +166,8 @@ class SalesDashboard extends \app\BaseController
                 'customer_id'    => $customerId,
                 'salesperson_id' => $salesId,
                 'total_amount'   => $totalAmount,
-                'status'         => 0,
-                'review_status'  => 0,
+                'status'         => 'pending',
                 'remark'         => $remark,
-                'created_by'     => $salesId,
                 'create_time'    => time(),
                 'update_time'    => time(),
             ]);
@@ -143,5 +183,74 @@ class SalesDashboard extends \app\BaseController
             Db::rollback();
             return json(['code' => 1, 'msg' => '提交失败：' . $e->getMessage(), 'data' => new \stdClass()]);
         }
+    }
+
+    // 退货申请列表
+    public function myReturns()
+    {
+        $auth = $this->checkAuth();
+        if ($auth) return $auth;
+        View::assign(['salesName' => Session::get('sales_name') ?: '销售员']);
+        return View::fetch();
+    }
+
+    public function myReturnsJson()
+    {
+        if (!Session::get('sales_id')) return json(['code' => 1, 'msg' => '未登录', 'data' => []]);
+        $salesId = Session::get('sales_id');
+        $page = max(1, (int)$this->request->param('page', 1));
+        $limit = 15;
+
+        $query = Db::name('return_orders')->alias('r')
+            ->leftJoin('orders o', 'r.order_id = o.id')
+            ->leftJoin('customers c', 'o.customer_id = c.id')
+            ->where('o.salesperson_id', $salesId)
+            ->field('r.*, o.order_no, c.name as customer_name');
+
+        $total = (clone $query)->count();
+        $list = $query->order('r.id', 'desc')->page($page, $limit)->select()->toArray();
+        foreach ($list as &$row) {
+            $row['create_time'] = date('Y-m-d H:i', is_numeric($row['create_time']) ? (int)$row['create_time'] : strtotime($row['create_time']));
+        }
+        return json(['code' => 0, 'msg' => '', 'count' => $total, 'data' => $list]);
+    }
+
+    public function submitReturn()
+    {
+        if (!Session::get('sales_id')) return json(['code' => 1, 'msg' => '请先登录', 'data' => new \stdClass()]);
+        $orderId = (int)$this->request->post('order_id', 0);
+        $reason = trim((string)$this->request->post('reason', ''));
+        $amount = (float)$this->request->post('amount', 0);
+
+        if (!$orderId || !$reason) return json(['code' => 1, 'msg' => '参数不完整', 'data' => new \stdClass()]);
+
+        $exists = Db::name('return_orders')->where('order_id', $orderId)->where('status', 'pending')->find();
+        if ($exists) return json(['code' => 1, 'msg' => '该订单已有待处理的退货申请', 'data' => new \stdClass()]);
+
+        Db::name('return_orders')->insert([
+            'order_id'    => $orderId,
+            'reason'      => $reason,
+            'amount'      => $amount,
+            'status'      => 'pending',
+            'create_time' => time(),
+            'update_time' => time(),
+        ]);
+        return json(['code' => 0, 'msg' => '退货申请已提交，等待管理员审核', 'data' => new \stdClass()]);
+    }
+
+    // 消息通知
+    public function notices()
+    {
+        $auth = $this->checkAuth();
+        if ($auth) return $auth;
+        $list = Db::name('notices')->where('target', 'all')->order('id', 'desc')->select()->toArray();
+        foreach ($list as &$n) {
+            $n['create_time'] = date('Y-m-d H:i', is_numeric($n['create_time']) ? (int)$n['create_time'] : strtotime($n['create_time']));
+        }
+        View::assign([
+            'list'      => $list,
+            'salesName' => Session::get('sales_name') ?: '销售员',
+        ]);
+        return View::fetch();
     }
 }

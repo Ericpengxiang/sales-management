@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>新增入库 - 销售管理系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif;background:#f0f4f8;color:#1f2937;min-height:100vh}a{color:inherit;text-decoration:none}
+.layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#111827;color:#e5e7eb;flex-shrink:0;padding:24px 0}
+.brand{padding:0 24px 20px;font-size:17px;font-weight:700;color:#fff;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.brand span{font-size:11px;display:block;color:#6b7280;font-weight:400;margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 24px;font-size:14px;color:#9ca3af;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}.nav-item.active{background:#2563eb;color:#fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}.nav-section{padding:16px 24px 6px;font-size:11px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em}
+.sidebar-footer{margin-top:auto;padding:16px 24px 0;border-top:1px solid rgba(255,255,255,.06)}
+.admin-info{font-size:13px;color:#9ca3af}.admin-info strong{color:#fff;display:block}
+.logout-btn{display:block;margin-top:10px;padding:8px 12px;background:rgba(239,68,68,.15);color:#f87171;border-radius:6px;font-size:13px;text-align:center}
+.main{flex:1;padding:24px 28px 40px;min-width:0}
+.page-title{font-size:22px;font-weight:700;color:#111827;margin-bottom:20px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:1px solid #e5e7eb;padding:28px;max-width:700px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{margin-bottom:0}.form-group.full{grid-column:1/-1}
+.form-label{font-size:13px;font-weight:500;color:#374151;margin-bottom:6px;display:block}
+.form-control{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none}
+.form-control:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-primary{background:#2563eb;color:#fff}.btn-primary:hover{background:#1d4ed8}
+.btn-outline{background:#fff;color:#374151;border:1px solid #d1d5db}.btn-outline:hover{background:#f9fafb}
+.form-footer{display:flex;gap:12px;margin-top:24px}
+.stock-info{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:12px 16px;margin-top:8px;font-size:13px;color:#0369a1;display:none}
+.toast{position:fixed;top:20px;right:20px;padding:12px 20px;border-radius:8px;font-size:14px;z-index:9999;display:none}
+.toast.success{background:#10b981;color:#fff}.toast.error{background:#ef4444;color:#fff}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+    <div class="nav-section">主菜单</div>
+    <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+    <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+    <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+    <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+    <div class="nav-section">采购管理</div>
+    <a class="nav-item" href="/supplier"><span class="nav-icon">🏭</span>供应商管理</a>
+    <a class="nav-item active" href="/stockIn"><span class="nav-icon">📥</span>库存入库</a>
+    <div class="nav-section">售后管理</div>
+    <a class="nav-item" href="/returnOrder"><span class="nav-icon">↩️</span>退货管理</a>
+    <div class="nav-section">数据分析</div>
+    <a class="nav-item" href="/report"><span class="nav-icon">📈</span>销售报表</a>
+    <div class="nav-section">系统管理</div>
+    <a class="nav-item" href="/notice"><span class="nav-icon">🔔</span>消息通知</a>
+    <a class="nav-item" href="/salesperson"><span class="nav-icon">👤</span>销售员管理</a>
+    <div class="sidebar-footer">
+        <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+        <a class="logout-btn" href="/login/logout">退出登录</a>
+    </div>
+</aside>
+<main class="main">
+    <div class="page-title">📥 新增入库</div>
+    <div class="card">
+        <div class="form-grid">
+            <div class="form-group full">
+                <label class="form-label">选择产品 <span style="color:red">*</span></label>
+                <select class="form-control" id="productId" onchange="showStock()">
+                    <option value="">-- 请选择产品 --</option>
+                    {volist name="products" id="p"}
+                    <option value="{$p.id}" data-stock="{$p.stock}" data-unit="{$p.unit}">{$p.name}（当前库存：{$p.stock} {$p.unit}）</option>
+                    {/volist}
+                </select>
+                <div class="stock-info" id="stockInfo"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">入库数量 <span style="color:red">*</span></label>
+                <input class="form-control" type="number" id="qty" min="1" placeholder="请输入入库数量" oninput="calcTotal()">
+            </div>
+            <div class="form-group">
+                <label class="form-label">入库单价（元）</label>
+                <input class="form-control" type="number" id="unitPrice" min="0" step="0.01" placeholder="0.00" oninput="calcTotal()">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">入库总价</label>
+                <input class="form-control" id="totalPrice" readonly placeholder="自动计算" style="background:#f9fafb;color:#6b7280">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">供应商</label>
+                <select class="form-control" id="supplierId">
+                    <option value="">-- 选择供应商（可选）--</option>
+                    {volist name="suppliers" id="s"}
+                    <option value="{$s.id}">{$s.name}</option>
+                    {/volist}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">批次号</label>
+                <input class="form-control" id="batchNo" placeholder="留空自动生成">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">备注</label>
+                <textarea class="form-control" id="remark" rows="2" placeholder="备注信息"></textarea>
+            </div>
+        </div>
+        <div class="form-footer">
+            <button class="btn btn-primary" onclick="submitForm()">✅ 确认入库</button>
+            <a href="/stockIn" class="btn btn-outline">取消</a>
+        </div>
+    </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function showStock(){
+    const sel=document.getElementById('productId');
+    const opt=sel.options[sel.selectedIndex];
+    const info=document.getElementById('stockInfo');
+    if(opt.value){
+        info.style.display='block';
+        info.textContent='当前库存：'+opt.dataset.stock+' '+opt.dataset.unit;
+    } else { info.style.display='none'; }
+}
+function calcTotal(){
+    const qty=parseFloat(document.getElementById('qty').value)||0;
+    const price=parseFloat(document.getElementById('unitPrice').value)||0;
+    document.getElementById('totalPrice').value=qty&&price?'¥'+(qty*price).toFixed(2):'';
+}
+function showToast(msg,type='success'){
+    const t=document.getElementById('toast');
+    t.textContent=msg;t.className='toast '+type;t.style.display='block';
+    setTimeout(()=>{t.style.display='none'},2500);
+}
+async function submitForm(){
+    const productId=document.getElementById('productId').value;
+    const qty=document.getElementById('qty').value;
+    if(!productId||!qty){showToast('请选择产品并填写数量','error');return;}
+    const body=new URLSearchParams({
+        product_id:productId,qty,
+        unit_price:document.getElementById('unitPrice').value||0,
+        supplier_id:document.getElementById('supplierId').value,
+        batch_no:document.getElementById('batchNo').value,
+        remark:document.getElementById('remark').value,
+    });
+    const res=await fetch('/stockIn/add',{method:'POST',body});
+    const d=await res.json();
+    if(d.code===0){showToast(d.msg);setTimeout(()=>location.href='/stockIn',1000);}
+    else showToast(d.msg,'error');
+}
+</script>
+</body>
+</html>
