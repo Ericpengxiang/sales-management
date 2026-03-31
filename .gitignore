@@ -1,0 +1,7 @@
+/vendor/
+/runtime/
+/.idea/
+/.vscode/
+composer.lock
+.env
+*.log

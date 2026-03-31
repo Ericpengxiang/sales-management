@@ -1,0 +1,37 @@
+{
+    "name": "ywt/sales-management",
+    "description": "销售管理系统 - ThinkPHP6 客户管理模块（毕业设计）",
+    "type": "project",
+    "keywords": [
+        "framework",
+        "thinkphp"
+    ],
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=7.2.5",
+        "topthink/framework": "^6.0.0",
+        "topthink/think-orm": "^2.0",
+        "topthink/think-view": "^1.0"
+    },
+    "require-dev": {
+        "symfony/var-dumper": "^4.2",
+        "topthink/think-trace": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app"
+        },
+        "psr-0": {
+            "": "extend/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist"
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php think service:discover",
+            "@php think vendor:publish"
+        ]
+    }
+}

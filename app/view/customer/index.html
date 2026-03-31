@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户管理 - 销售管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            background: #f0f4f8;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+        a { color: inherit; text-decoration: none; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 220px;
+            background: #111827;
+            color: #e5e7eb;
+            flex-shrink: 0;
+            padding: 24px 0;
+        }
+        .brand {
+            padding: 0 24px 20px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            margin-bottom: 16px;
+        }
+        .nav-item {
+            display: block;
+            padding: 12px 24px;
+            font-size: 14px;
+            color: #9ca3af;
+            transition: background .15s, color .15s;
+        }
+        .nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+        .nav-item.active { background: #2563eb; color: #fff; }
+        .main { flex: 1; padding: 24px 28px 40px; min-width: 0; }
+        .toast {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            font-size: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+        }
+        .toast.show { display: flex; animation: fadeIn .25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .page-title { font-size: 22px; font-weight: 700; margin-bottom: 18px; color: #111827; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } .layout { flex-direction: column; } .sidebar { width: 100%; } }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: 700; color: #fff;
+        }
+        .stat-icon.blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); }
+        .stat-icon.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .stat-icon.orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .stat-meta h3 { font-size: 13px; color: #6b7280; font-weight: 500; margin-bottom: 4px; }
+        .stat-meta .num { font-size: 26px; font-weight: 800; color: #1f2937; letter-spacing: -0.02em; }
+        .toolbar {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+            padding: 16px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .search-wrap {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 10px 12px 10px 38px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .search-wrap input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+        }
+        .search-wrap .icon {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            width: 18px; height: 18px; opacity: .45;
+            pointer-events: none;
+        }
+        select.filter {
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            min-width: 120px;
+            outline: none;
+        }
+        select.filter:focus { border-color: #2563eb; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background .15s, transform .1s, box-shadow .15s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-filter {
+            background: #fff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        .btn-filter:hover { background: #f9fafb; border-color: #9ca3af; }
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+            margin-left: auto;
+            box-shadow: 0 1px 2px rgba(37,99,235,.35);
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .card {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        thead th {
+            text-align: left;
+            padding: 14px 16px;
+            background: #f9fafb;
+            color: #6b7280;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+            transition: background .15s;
+        }
+        tbody tr:hover td { background: #fafbff; }
+        .col-num { width: 56px; color: #6b7280; }
+        .user-cell { display: flex; align-items: center; gap: 10px; }
+        .avatar {
+            width: 36px; height: 36px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .avatar.c0 { background: #2563eb; }
+        .avatar.c1 { background: #7c3aed; }
+        .avatar.c2 { background: #059669; }
+        .avatar.c3 { background: #d97706; }
+        .avatar.c4 { background: #db2777; }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-vip { background: #f3e8ff; color: #7c3aed; }
+        .badge-high { background: #ffedd5; color: #c2410c; }
+        .badge-norm { background: #eff6ff; color: #1d4ed8; }
+        .badge-on { background: #d1fae5; color: #047857; }
+        .badge-off { background: #fee2e2; color: #b91c1c; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            color: #374151;
+        }
+        .btn-sm:hover { background: #f9fafb; }
+        .btn-danger {
+            border-color: #fecaca;
+            background: #fff;
+            color: #dc2626;
+        }
+        .btn-danger:hover { background: #fef2f2; }
+        .pagination-wrap {
+            padding: 16px;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: center;
+        }
+        .pagination-wrap ul {
+            display: flex; gap: 6px; list-style: none; flex-wrap: wrap; justify-content: center;
+        }
+        .pagination-wrap li a, .pagination-wrap li span {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #374151;
+            background: #fff;
+        }
+        .pagination-wrap li span.current, .pagination-wrap li.active span {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+        .pagination-wrap li a:hover { border-color: #2563eb; color: #2563eb; }
+        .empty-tip {
+            padding: 48px 24px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">销售管理系统</div>
+        <nav>
+            <a class="nav-item active" href="/customer">客户管理</a>
+            <a class="nav-item" href="/customer/add">新增客户</a>
+        </nav>
+    </aside>
+    <main class="main">
+        {notempty name="success"}
+        <div id="successToast" class="toast show">{$success}</div>
+        {/notempty}
+
+        <h1 class="page-title">客户管理</h1>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon blue">∑</div>
+                <div class="stat-meta">
+                    <h3>客户总数</h3>
+                    <div class="num">{$stats.total}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div class="stat-meta">
+                    <h3>活跃客户</h3>
+                    <div class="num">{$stats.active}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">★</div>
+                <div class="stat-meta">
+                    <h3>VIP 客户</h3>
+                    <div class="num">{$stats.vip}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">+</div>
+                <div class="stat-meta">
+                    <h3>今日新增</h3>
+                    <div class="num">{$stats.today}</div>
+                </div>
+            </div>
+        </div>
+
+        <form class="toolbar" method="get" action="/customer">
+            <div class="search-wrap">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+                </svg>
+                <input type="text" name="keyword" value="{$keyword|default=''}" placeholder="搜索姓名、电话或公司">
+            </div>
+            <select class="filter" name="level">
+                <option value="">全部等级</option>
+                <option value="1" {if condition="$level === '1'"}selected{/if}>VIP</option>
+                <option value="2" {if condition="$level === '2'"}selected{/if}>高级</option>
+                <option value="3" {if condition="$level === '3'"}selected{/if}>普通</option>
+            </select>
+            <select class="filter" name="status">
+                <option value="">全部状态</option>
+                <option value="1" {if condition="$status === '1'"}selected{/if}>活跃</option>
+                <option value="0" {if condition="$status === '0'"}selected{/if}>停用</option>
+            </select>
+            <button type="submit" class="btn btn-filter">筛选</button>
+            <a class="btn btn-primary" href="/customer/add">＋ 新增客户</a>
+        </form>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-num">序号</th>
+                            <th>客户姓名</th>
+                            <th>性别</th>
+                            <th>电话</th>
+                            <th>公司</th>
+                            <th>等级</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {if condition="$listTotal == 0"}
+                        <tr><td colspan="8"><div class="empty-tip">暂无客户数据，请点击右上角新增客户。</div></td></tr>
+                        {else /}
+                        {volist name="list" id="vo" key="idx"}
+                        <tr>
+                            <td class="col-num">{: $pageStart + $idx + 1 }</td>
+                            <td>
+                                <div class="user-cell">
+                                    <span class="avatar {: 'c' . ($vo.id % 5) }">{:mb_strtoupper(mb_substr($vo.name,0,1,'UTF-8'),'UTF-8')}</span>
+                                    <span>{$vo.name}</span>
+                                </div>
+                            </td>
+                            <td>{if condition="$vo.gender == 1"}男{else /}女{/if}</td>
+                            <td>{$vo.phone}</td>
+                            <td>{$vo.company|default='—'}</td>
+                            <td>
+                                {if condition="$vo.level == 1"}
+                                <span class="badge badge-vip">VIP</span>
+                                {elseif condition="$vo.level == 2"/}
+                                <span class="badge badge-high">高级</span>
+                                {else /}
+                                <span class="badge badge-norm">普通</span>
+                                {/if}
+                            </td>
+                            <td>
+                                {if condition="$vo.status == 1"}
+                                <span class="badge badge-on">活跃</span>
+                                {else /}
+                                <span class="badge badge-off">停用</span>
+                                {/if}
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn-sm" href="/customer/edit/{$vo.id}">编辑</a>
+                                    <button type="button" class="btn-sm btn-danger" data-id="{$vo.id}" onclick="deleteCustomer(this)">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {/volist}
+                        {/if}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-wrap">
+                {$page|raw}
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+(function () {
+    var toast = document.getElementById('successToast');
+    if (!toast) return;
+    setTimeout(function () {
+        toast.classList.remove('show');
+        setTimeout(function () { toast.style.display = 'none'; }, 300);
+    }, 3000);
+})();
+function deleteCustomer(btn) {
+    var id = btn.getAttribute('data-id');
+    if (!confirm('确定要删除该客户吗？此操作不可恢复。')) return;
+    fetch('/customer/delete/' + id, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+        credentials: 'same-origin'
+    }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res.code === 0) {
+            location.reload();
+        } else {
+            alert(res.msg || '删除失败');
+        }
+    }).catch(function () {
+        alert('网络错误，请稍后重试');
+    });
+}
+</script>
+</body>
+</html>

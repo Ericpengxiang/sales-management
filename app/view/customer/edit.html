@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑客户 - 销售管理系统</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            background: #f0f4f8;
+            color: #1f2937;
+            min-height: 100vh;
+        }
+        a { color: #2563eb; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 220px;
+            background: #111827;
+            color: #e5e7eb;
+            flex-shrink: 0;
+            padding: 24px 0;
+        }
+        .brand {
+            padding: 0 24px 20px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            margin-bottom: 16px;
+        }
+        .nav-item {
+            display: block;
+            padding: 12px 24px;
+            font-size: 14px;
+            color: #9ca3af;
+            transition: background .15s, color .15s;
+        }
+        .nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+        .nav-item.active { background: #2563eb; color: #fff; }
+        .main { flex: 1; padding: 24px 28px 48px; min-width: 0; }
+        @media (max-width: 900px) { .layout { flex-direction: column; } .sidebar { width: 100%; } }
+        .breadcrumb {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 18px;
+        }
+        .breadcrumb span { color: #9ca3af; margin: 0 6px; }
+        .page-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; color: #111827; }
+        .form-card {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.08);
+            border: 1px solid #e5e7eb;
+            padding: 24px 28px 28px;
+            max-width: 920px;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .section { margin-bottom: 28px; }
+        .section:last-of-type { margin-bottom: 8px; }
+        .form-row { margin-bottom: 16px; }
+        .form-row label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+        .form-row label .req { color: #dc2626; margin-right: 2px; }
+        .form-row input[type="text"],
+        .form-row input[type="email"],
+        .form-row select,
+        .form-row textarea {
+            width: 100%;
+            max-width: 480px;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .form-row textarea { min-height: 100px; resize: vertical; max-width: 100%; }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+        }
+        .radio-cards { display: flex; flex-wrap: wrap; gap: 10px; }
+        .radio-cards label.card-opt {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #374151;
+            background: #fff;
+            transition: border-color .15s, background .15s, box-shadow .15s;
+            margin-bottom: 0;
+        }
+        .radio-cards label.card-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .radio-cards label.card-opt:hover { border-color: #93c5fd; background: #eff6ff; }
+        .radio-cards label.card-opt.on {
+            border-color: #2563eb;
+            background: #eff6ff;
+            box-shadow: 0 0 0 1px #2563eb inset;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            padding-top: 8px;
+        }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: background .15s, transform .1s;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn-ghost {
+            background: #fff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        .btn-ghost:hover { background: #f9fafb; }
+        .btn-primary { background: #2563eb; color: #fff; box-shadow: 0 1px 2px rgba(37,99,235,.35); }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-primary:disabled { opacity: .65; cursor: not-allowed; transform: none; }
+        .top-toast {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 9999;
+            transform: translateY(-100%);
+            transition: transform .25s ease;
+        }
+        .top-toast.show { transform: translateY(0); }
+        .top-toast.err { background: #fef2f2; color: #991b1b; border-bottom: 1px solid #fecaca; }
+        .top-toast.ok { background: #ecfdf5; color: #065f46; border-bottom: 1px solid #a7f3d0; }
+    </style>
+</head>
+<body>
+<div id="topToast" class="top-toast"></div>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">销售管理系统</div>
+        <nav>
+            <a class="nav-item active" href="/customer">客户管理</a>
+            <a class="nav-item" href="/customer/add">新增客户</a>
+        </nav>
+    </aside>
+    <main class="main">
+        <div class="breadcrumb">
+            <a href="/">首页</a><span>/</span><a href="/customer">客户管理</a><span>/</span>编辑客户
+        </div>
+        <h1 class="page-title">编辑客户</h1>
+
+        <form id="customerForm" class="form-card" autocomplete="off">
+            <div class="section">
+                <div class="section-title">基本信息</div>
+                <div class="form-row">
+                    <label><span class="req">*</span>客户姓名</label>
+                    <input type="text" name="name" id="name" maxlength="50" value="{$customer.name}">
+                </div>
+                <div class="form-row">
+                    <label><span class="req">*</span>性别</label>
+                    <div class="radio-cards" id="genderGroup">
+                        <label class="card-opt"><input type="radio" name="gender" value="1" {if condition="$customer.gender == 1"}checked{/if}><span>男</span></label>
+                        <label class="card-opt"><input type="radio" name="gender" value="2" {if condition="$customer.gender == 2"}checked{/if}><span>女</span></label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label><span class="req">*</span>联系电话</label>
+                    <input type="text" name="phone" id="phone" maxlength="11" value="{$customer.phone}">
+                </div>
+                <div class="form-row">
+                    <label>电子邮箱</label>
+                    <input type="email" name="email" id="email" value="{$customer.email|default=''}">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">公司信息</div>
+                <div class="form-row">
+                    <label>所在公司</label>
+                    <input type="text" name="company" maxlength="100" value="{$customer.company|default=''}">
+                </div>
+                <div class="form-row">
+                    <label>联系地址</label>
+                    <input type="text" name="address" maxlength="255" value="{$customer.address|default=''}">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">等级与状态</div>
+                <div class="form-row">
+                    <label>客户等级</label>
+                    <div class="radio-cards" id="levelGroup">
+                        <label class="card-opt"><input type="radio" name="level" value="1" {if condition="$customer.level == 1"}checked{/if}><span>⭐ VIP</span></label>
+                        <label class="card-opt"><input type="radio" name="level" value="2" {if condition="$customer.level == 2"}checked{/if}><span>🔶 高级</span></label>
+                        <label class="card-opt"><input type="radio" name="level" value="3" {if condition="$customer.level == 3"}checked{/if}><span>🔷 普通</span></label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>客户状态</label>
+                    <select name="status" id="status">
+                        <option value="1" {if condition="$customer.status == 1"}selected{/if}>活跃</option>
+                        <option value="0" {if condition="$customer.status == 0"}selected{/if}>停用</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>备注</label>
+                    <textarea name="remark" placeholder="选填">{$customer.remark|default=''}</textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a class="btn btn-ghost" href="/customer">取消</a>
+                <button type="submit" class="btn btn-primary" id="btnSave">保存</button>
+            </div>
+        </form>
+    </main>
+</div>
+<script>
+(function () {
+    var editId = {$customer.id};
+    function syncCardRadios(containerId) {
+        var box = document.getElementById(containerId);
+        if (!box) return;
+        var labels = box.querySelectorAll('label.card-opt');
+        labels.forEach(function (lab) {
+            var inp = lab.querySelector('input[type="radio"]');
+            if (!inp) return;
+            function upd() {
+                labels.forEach(function (l) { l.classList.remove('on'); });
+                if (inp.checked) lab.classList.add('on');
+            }
+            inp.addEventListener('change', upd);
+            upd();
+        });
+    }
+    syncCardRadios('genderGroup');
+    syncCardRadios('levelGroup');
+
+    function showToast(msg, ok) {
+        var el = document.getElementById('topToast');
+        el.textContent = msg;
+        el.className = 'top-toast ' + (ok ? 'ok' : 'err') + ' show';
+        setTimeout(function () { el.classList.remove('show'); }, 3000);
+    }
+
+    var phoneRe = /^1[3-9]\d{9}$/;
+    document.getElementById('customerForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('name').value.trim();
+        var phone = document.getElementById('phone').value.trim();
+        if (!name) { showToast('请填写客户姓名', false); return; }
+        if (!phone) { showToast('请填写联系电话', false); return; }
+        if (!phoneRe.test(phone)) { showToast('请输入正确的手机号码', false); return; }
+
+        var fd = new FormData(e.target);
+        var btn = document.getElementById('btnSave');
+        btn.disabled = true;
+        fetch('/customer/edit/' + editId, {
+            method: 'POST',
+            body: fd,
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res.code === 0 && res.url) {
+                showToast('保存成功，正在跳转…', true);
+                setTimeout(function () { location.href = res.url; }, 400);
+            } else {
+                showToast(res.msg || '保存失败', false);
+            }
+        }).catch(function () {
+            showToast('网络错误，请稍后重试', false);
+        }).finally(function () {
+            btn.disabled = false;
+        });
+    });
+})();
+</script>
+</body>
+</html>
