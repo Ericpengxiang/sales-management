@@ -3,16 +3,16 @@ declare(strict_types=1);
 
 namespace app\controller;
 
-/**
- * 首页控制器：跳转到客户管理列表
- */
+use app\BaseController;
+use think\facade\Session;
+
 class Index extends BaseController
 {
-    /**
-     * 默认首页重定向到客户列表
-     */
     public function index()
     {
-        return redirect('/customer');
+        if (!Session::get('admin_id')) {
+            return redirect('/login');
+        }
+        return redirect('/dashboard');
     }
 }

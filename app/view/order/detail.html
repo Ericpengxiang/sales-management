@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单详情 - 销售管理系统</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif; background:#f0f4f8; color:#1f2937; min-height:100vh; }
+        a { color:inherit; text-decoration:none; }
+        .layout { display:flex; min-height:100vh; }
+        .sidebar { width:220px; background:#111827; color:#e5e7eb; flex-shrink:0; padding:24px 0; }
+        .brand { padding:0 24px 20px; font-size:17px; font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+        .brand span { font-size:11px; display:block; color:#6b7280; font-weight:400; margin-top:2px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:12px 24px; font-size:14px; color:#9ca3af; transition:background .15s,color .15s; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+        .nav-item.active { background:#2563eb; color:#fff; }
+        .nav-icon { font-size:16px; width:20px; text-align:center; }
+        .nav-section { padding:16px 24px 6px; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.08em; }
+        .sidebar-footer { margin-top:auto; padding:16px 24px 0; border-top:1px solid rgba(255,255,255,.06); }
+        .admin-info { font-size:13px; color:#9ca3af; }
+        .admin-info strong { color:#fff; display:block; }
+        .logout-btn { display:block; margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.15); color:#f87171; border-radius:6px; font-size:13px; text-align:center; }
+        .main { flex:1; padding:24px 28px 40px; min-width:0; }
+        .page-header { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+        .page-title { font-size:22px; font-weight:700; color:#111827; }
+        .back-btn { padding:7px 14px; border:1.5px solid #d1d5db; border-radius:8px; font-size:13px; color:#374151; background:#fff; }
+        .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:1px solid #e5e7eb; padding:24px 28px; margin-bottom:18px; max-width:800px; }
+        .card-title { font-size:15px; font-weight:600; margin-bottom:16px; color:#111827; display:flex; align-items:center; justify-content:space-between; }
+        .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .info-item label { font-size:12px; color:#6b7280; display:block; margin-bottom:3px; }
+        .info-item span { font-size:14px; color:#111827; font-weight:500; }
+        .badge { display:inline-block; padding:3px 12px; border-radius:20px; font-size:12px; font-weight:600; }
+        .badge-pending  { background:#fef3c7; color:#92400e; }
+        .badge-confirmed{ background:#dbeafe; color:#1e40af; }
+        .badge-shipped  { background:#ede9fe; color:#5b21b6; }
+        .badge-done     { background:#d1fae5; color:#065f46; }
+        .badge-cancel   { background:#fee2e2; color:#991b1b; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#f9fafb; padding:10px 12px; text-align:left; font-weight:600; color:#6b7280; border-bottom:1px solid #e5e7eb; }
+        td { padding:10px 12px; border-bottom:1px solid #f3f4f6; }
+        tr:last-child td { border-bottom:none; }
+        .total-row { text-align:right; padding:14px 12px; font-size:16px; font-weight:700; color:#2563eb; border-top:2px solid #e5e7eb; }
+        .status-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+        .btn-status { padding:7px 16px; border-radius:8px; font-size:13px; cursor:pointer; border:1.5px solid; }
+        .btn-confirm { border-color:#3b82f6; color:#2563eb; background:#eff6ff; }
+        .btn-ship    { border-color:#8b5cf6; color:#7c3aed; background:#f5f3ff; }
+        .btn-done    { border-color:#10b981; color:#059669; background:#ecfdf5; }
+        .btn-cancel  { border-color:#ef4444; color:#dc2626; background:#fef2f2; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+        <div class="nav-section">主菜单</div>
+        <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+        <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+        <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+        <a class="nav-item active" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+        <div class="sidebar-footer">
+            <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+            <a class="logout-btn" href="/login/logout">退出登录</a>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <a class="back-btn" href="/order">← 返回</a>
+            <div class="page-title">订单详情</div>
+        </div>
+
+        <!-- 订单信息 -->
+        <div class="card">
+            <div class="card-title">
+                <span>订单信息</span>
+                <span class="badge badge-{$order.status==0?'pending':($order.status==1?'confirmed':($order.status==2?'shipped':($order.status==3?'done':'cancel')))}">
+                    {$order.status_text}
+                </span>
+            </div>
+            <div class="info-grid">
+                <div class="info-item"><label>订单编号</label><span>{$order.order_no}</span></div>
+                <div class="info-item"><label>创建时间</label><span>{:date('Y-m-d H:i:s', is_numeric($order['create_time']) ? (int)$order['create_time'] : strtotime($order['create_time']))}</span></div>
+                <div class="info-item"><label>客户姓名</label><span>{$order.customer.name|default='—'}</span></div>
+                <div class="info-item"><label>所在公司</label><span>{$order.customer.company|default='—'}</span></div>
+                <div class="info-item"><label>联系电话</label><span>{$order.customer.phone|default='—'}</span></div>
+                <div class="info-item"><label>备注</label><span>{$order.remark|default='—'}</span></div>
+            </div>
+            {if condition="$order.status < 4"}
+            <div class="status-actions">
+                <span style="font-size:13px;color:#6b7280;align-self:center">更新状态：</span>
+                {if condition="$order.status < 1"}<button class="btn-status btn-confirm" onclick="updateStatus(1)">✓ 确认订单</button>{/if}
+                {if condition="$order.status < 2"}<button class="btn-status btn-ship" onclick="updateStatus(2)">🚚 标记发货</button>{/if}
+                {if condition="$order.status < 3"}<button class="btn-status btn-done" onclick="updateStatus(3)">✅ 完成订单</button>{/if}
+                <button class="btn-status btn-cancel" onclick="updateStatus(4)">✕ 取消订单</button>
+            </div>
+            {/if}
+        </div>
+
+        <!-- 产品明细 -->
+        <div class="card">
+            <div class="card-title">产品明细</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>产品名称</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>小计</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {volist name="order.items" id="item"}
+                    <tr>
+                        <td>{$item.product_name}</td>
+                        <td>¥{:number_format($item['price'],2)}</td>
+                        <td>{$item.qty}</td>
+                        <td style="font-weight:600;color:#2563eb">¥{:number_format($item['subtotal'],2)}</td>
+                    </tr>
+                    {/volist}
+                </tbody>
+            </table>
+            <div class="total-row">订单总额：¥{:number_format($order['total_amount'],2)}</div>
+        </div>
+    </main>
+</div>
+<script>
+function updateStatus(status) {
+    var labels = {1:'确认订单',2:'标记发货',3:'完成订单',4:'取消订单'};
+    if (!confirm('确定要"' + labels[status] + '"吗？')) return;
+    var fd = new FormData();
+    fd.append('status', status);
+    fetch('/order/status/{$order.id}', { method:'POST', body:fd, credentials:'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if(res.code===0) location.reload(); else alert(res.msg); });
+}
+</script>
+</body>
+</html>

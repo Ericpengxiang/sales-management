@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的订单 - 销售管理系统</title>
+<link rel="stylesheet" href="https://unpkg.com/layui@2.9.6/dist/css/layui.css">
+<style>
+:root{--primary:#10b981;--primary-dark:#059669;--primary-bg:#f0fdf4;--sidebar-bg:#064e3b;--text-main:#1e293b;--text-sub:#64748b;--border:#e2e8f0;--bg:#f8fafc;--card-bg:#ffffff;--shadow:0 1px 3px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:var(--bg);color:var(--text-main)}
+.app-wrap{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;min-width:220px;background:var(--sidebar-bg);display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand-logo{width:40px;height:40px;background:linear-gradient(135deg,#10b981,#059669);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.brand-text{color:#f1f5f9;font-size:15px;font-weight:700}
+.brand-sub{color:#6ee7b7;font-size:11px}
+.menu{flex:1;padding:12px 8px}
+.menu-group-title{color:#34d399;font-size:11px;font-weight:600;letter-spacing:.06em;padding:12px 8px 6px}
+.menu-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#a7f3d0;font-size:14px;text-decoration:none;transition:all .15s;margin-bottom:2px}
+.menu-item:hover{background:rgba(255,255,255,.08);color:#ecfdf5}
+.menu-item.active{background:var(--primary);color:#fff;font-weight:600}
+.menu-ico{font-size:16px;width:20px;text-align:center}
+.sidebar-foot{padding:12px 8px 16px;border-top:1px solid rgba(255,255,255,.06)}
+.sidebar-foot a{display:block;text-align:center;padding:8px;border-radius:8px;color:#6ee7b7;font-size:13px;text-decoration:none;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.sidebar-foot a:hover{background:rgba(239,68,68,.15);color:#fca5a5}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;box-shadow:var(--shadow)}
+.sys-name{font-size:16px;font-weight:700;color:var(--text-main)}
+.tag-sales{background:var(--primary-bg);color:var(--primary);border:1px solid #a7f3d0;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.admin-name{color:var(--text-sub);font-size:14px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.content{flex:1;overflow-y:auto;padding:24px}
+.card{background:var(--card-bg);border-radius:12px;border:1px solid var(--border);padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:700;color:var(--text-main);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.badge-green{background:#d1fae5;color:#065f46}.badge-orange{background:#fef3c7;color:#92400e}.badge-red{background:#fee2e2;color:#991b1b}.badge-blue{background:#dbeafe;color:#1d4ed8}.badge-gray{background:#f1f5f9;color:#475569}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;text-decoration:none;transition:all .15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark);color:#fff}
+.btn-ghost{background:#fff;color:var(--text-sub);border:1px solid var(--border)}.btn-ghost:hover{background:var(--bg);color:var(--text-main)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.layui-table th{background:#f8fafc!important;color:var(--text-sub)!important;font-size:12px!important;font-weight:600!important;border-color:var(--border)!important}
+.layui-table td{border-color:var(--border)!important;color:var(--text-main)!important;font-size:13px!important}
+.layui-table tr:hover td{background:#f8fafc!important}
+</style>
+</head>
+<body>
+<div class="app-wrap">
+<aside class="sidebar">
+<div class="brand">
+<div class="brand-logo">💼</div>
+<div><div class="brand-text">销售工作台</div><div class="brand-sub">{:session('sales_region') ?: '销售员'}</div></div>
+</div>
+<nav class="menu">
+<div class="menu-group-title">工作台</div>
+<a class="menu-item" href="/salesDashboard/index"><span class="menu-ico">📊</span><span>我的概览</span></a>
+<a class="menu-item active" href="/salesDashboard/myOrders"><span class="menu-ico">📋</span><span>我的订单</span></a>
+<a class="menu-item" href="/salesDashboard/createOrder"><span class="menu-ico">➕</span><span>新建订单</span></a>
+</nav>
+<div class="sidebar-foot"><a href="/salesLogin/logout">退出登录</a></div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:10px">
+<span class="sys-name">销售管理系统</span>
+<span class="tag-sales">销售员工作台</span>
+</div>
+<div class="topbar-right">
+<span class="admin-name">{:session('sales_name') ?: '销售员'}</span>
+<div class="avatar">{:mb_substr((string)(session('sales_name') ?: '销'), 0, 1, 'UTF-8')}</div>
+</div>
+</header>
+<main class="content">
+<div class="card">
+<div class="card-title">
+<span>📋 我的订单</span>
+<a class="btn btn-primary btn-sm" href="/salesDashboard/createOrder">+ 新建订单</a>
+</div>
+<div class="toolbar">
+<button class="btn btn-ghost btn-sm" onclick="loadTable('')">全部</button>
+<button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a" onclick="loadTable(0)">待审核</button>
+<button class="btn btn-sm" style="background:#d1fae5;color:#065f46;border:1px solid #a7f3d0" onclick="loadTable(1)">已批准</button>
+<button class="btn btn-sm" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca" onclick="loadTable(2)">已驳回</button>
+</div>
+<table id="myOrderTable" class="layui-table" lay-filter="myOrderTable"></table>
+</div>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/layui@2.9.6/dist/layui.js"></script>
+<script>
+layui.use(['table','layer'],function(){
+var table=layui.table,layer=layui.layer;
+window.loadTable=function(status){
+table.render({
+elem:'#myOrderTable',id:'myOrderTable',
+url:'/salesDashboard/myOrdersJson',
+where:{review_status:status},
+page:true,limit:15,
+cols:[[
+{field:'order_no',title:'订单号',width:160},
+{field:'customer_name',title:'客户',width:120},
+{field:'total_amount',title:'金额',width:100,templet:function(d){return '¥'+parseFloat(d.total_amount).toFixed(2);}},
+{field:'create_time',title:'提交时间',width:160,templet:function(d){return new Date(d.create_time*1000).toLocaleString('zh-CN');}},
+{field:'review_status',title:'审核状态',width:100,templet:function(d){
+var m={0:'<span class="badge badge-orange">待审核</span>',1:'<span class="badge badge-green">已批准</span>',2:'<span class="badge badge-red">已驳回</span>'};
+return m[d.review_status]||'-';
+}},
+{field:'review_remark',title:'审核备注',templet:function(d){return d.review_remark||'<span style="color:#94a3b8">-</span>';}},
+{title:'操作',width:80,templet:function(d){return '<a class="btn btn-ghost btn-sm" href="/order/detail/'+d.id+'">详情</a>';}}
+]]
+});
+};
+loadTable('');
+});
+</script>
+</body>
+</html>

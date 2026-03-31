@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品管理 - 销售管理系统</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif; background:#f0f4f8; color:#1f2937; min-height:100vh; }
+        a { color:inherit; text-decoration:none; }
+        .layout { display:flex; min-height:100vh; }
+        .sidebar { width:220px; background:#111827; color:#e5e7eb; flex-shrink:0; padding:24px 0; }
+        .brand { padding:0 24px 20px; font-size:17px; font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+        .brand span { font-size:11px; display:block; color:#6b7280; font-weight:400; margin-top:2px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:12px 24px; font-size:14px; color:#9ca3af; transition:background .15s,color .15s; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+        .nav-item.active { background:#2563eb; color:#fff; }
+        .nav-icon { font-size:16px; width:20px; text-align:center; }
+        .nav-section { padding:16px 24px 6px; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.08em; }
+        .sidebar-footer { margin-top:auto; padding:16px 24px 0; border-top:1px solid rgba(255,255,255,.06); }
+        .admin-info { font-size:13px; color:#9ca3af; }
+        .admin-info strong { color:#fff; display:block; }
+        .logout-btn { display:block; margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.15); color:#f87171; border-radius:6px; font-size:13px; text-align:center; }
+        .main { flex:1; padding:24px 28px 40px; min-width:0; }
+        .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+        .page-title { font-size:22px; font-weight:700; color:#111827; }
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; border:none; transition:opacity .15s; }
+        .btn-primary { background:#2563eb; color:#fff; }
+        .btn-primary:hover { opacity:.9; }
+        .toast { display:none; align-items:center; gap:10px; padding:12px 16px; margin-bottom:16px; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; border-radius:10px; font-size:14px; }
+        .toast.show { display:flex; }
+        .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+        .filter-bar input, .filter-bar select { padding:8px 12px; border:1.5px solid #d1d5db; border-radius:8px; font-size:13px; outline:none; }
+        .filter-bar input:focus, .filter-bar select:focus { border-color:#2563eb; }
+        .btn-filter { background:#f3f4f6; color:#374151; border:1.5px solid #d1d5db; }
+        .btn-filter:hover { background:#e5e7eb; }
+        .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:1px solid #e5e7eb; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#f9fafb; padding:11px 14px; text-align:left; font-weight:600; color:#6b7280; border-bottom:1px solid #e5e7eb; white-space:nowrap; }
+        td { padding:11px 14px; border-bottom:1px solid #f3f4f6; color:#374151; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:#f9fafb; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-on { background:#d1fae5; color:#065f46; }
+        .badge-off { background:#fee2e2; color:#991b1b; }
+        .badge-cat { background:#ede9fe; color:#5b21b6; }
+        .price { font-weight:600; color:#2563eb; }
+        .stock-low { color:#dc2626; font-weight:600; }
+        .actions { display:flex; gap:6px; }
+        .btn-sm { padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; border:1px solid #d1d5db; background:#fff; color:#374151; }
+        .btn-sm:hover { background:#f3f4f6; }
+        .btn-danger { border-color:#fca5a5; color:#dc2626; }
+        .btn-danger:hover { background:#fef2f2; }
+        .pagination-wrap { padding:14px 16px; border-top:1px solid #f3f4f6; }
+        .empty-tip { text-align:center; color:#9ca3af; padding:40px 0; font-size:14px; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+        <div class="nav-section">主菜单</div>
+        <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+        <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+        <a class="nav-item active" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+        <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+        <div class="sidebar-footer">
+            <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+            <a class="logout-btn" href="/login/logout">退出登录</a>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div class="page-title">产品管理</div>
+            <a class="btn btn-primary" href="/product/add">＋ 新增产品</a>
+        </div>
+        {if condition="isset($success)"}
+        <div class="toast show" id="successToast">✅ 操作成功</div>
+        {/if}
+        <form class="filter-bar" method="get" action="/product">
+            <input type="text" name="keyword" value="{$keyword|default=''}" placeholder="搜索产品名称或编号">
+            <select name="category_id">
+                <option value="">全部分类</option>
+                {volist name="categories" id="cat"}
+                <option value="{$cat.id}" {if condition="$categoryId == $cat.id"}selected{/if}>{$cat.name}</option>
+                {/volist}
+            </select>
+            <select name="status">
+                <option value="">全部状态</option>
+                <option value="1" {if condition="$status === '1'"}selected{/if}>上架</option>
+                <option value="0" {if condition="$status === '0'"}selected{/if}>下架</option>
+            </select>
+            <button type="submit" class="btn btn-filter">筛选</button>
+        </form>
+        <div class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>产品名称</th>
+                            <th>编号</th>
+                            <th>分类</th>
+                            <th>单价</th>
+                            <th>库存</th>
+                            <th>单位</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {if condition="$listTotal == 0"}
+                        <tr><td colspan="9"><div class="empty-tip">暂无产品数据，请点击右上角新增产品。</div></td></tr>
+                        {else /}
+                        {volist name="list" id="vo" key="idx"}
+                        <tr>
+                            <td>{: $pageStart + $idx + 1 }</td>
+                            <td><strong>{$vo.name}</strong></td>
+                            <td style="color:#6b7280">{$vo.code|default='—'}</td>
+                            <td><span class="badge badge-cat">{$vo.category_name}</span></td>
+                            <td class="price">¥{:number_format($vo['price'],2)}</td>
+                            <td class="{if condition='$vo.stock < 10'}stock-low{/if}">{$vo.stock}</td>
+                            <td>{$vo.unit}</td>
+                            <td>
+                                {if condition="$vo.status == 1"}
+                                <span class="badge badge-on">上架</span>
+                                {else /}
+                                <span class="badge badge-off">下架</span>
+                                {/if}
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn-sm" href="/product/edit/{$vo.id}">编辑</a>
+                                    <button class="btn-sm" onclick="toggleStatus({$vo.id}, this)">{if condition="$vo.status==1"}下架{else /}上架{/if}</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteProduct({$vo.id})">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {/volist}
+                        {/if}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-wrap">{$page|raw}</div>
+        </div>
+    </main>
+</div>
+<script>
+function toggleStatus(id, btn) {
+    fetch('/product/toggle/' + id, { method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, credentials:'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if(res.code===0) location.reload(); else alert(res.msg); });
+}
+function deleteProduct(id) {
+    if (!confirm('确定删除该产品？')) return;
+    fetch('/product/delete/' + id, { method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, credentials:'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if(res.code===0) location.reload(); else alert(res.msg); });
+}
+(function(){ var t=document.getElementById('successToast'); if(t) setTimeout(function(){ t.style.display='none'; }, 3000); })();
+</script>
+</body>
+</html>

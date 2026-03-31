@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller;
 
+use app\BaseController;
 use app\model\Customer as CustomerModel;
 use app\validate\Customer as CustomerValidate;
 use think\facade\Session;
@@ -14,6 +15,7 @@ use think\response\Json;
  */
 class Customer extends BaseController
 {
+    // 已引入 BaseController
     /**
      * 客户列表页
      * 支持关键词、等级、状态筛选与分页；附带统计数据与成功提示
@@ -68,6 +70,7 @@ class Customer extends BaseController
             'success'   => $success,
             'pageStart' => $pageStart,
             'listTotal' => $list->total(),
+            'adminName' => Session::get('admin_name', '管理员'),
         ]);
     }
 
@@ -80,7 +83,8 @@ class Customer extends BaseController
     {
         if ($this->request->isGet()) {
             return view('customer/add', [
-                'nav' => 'customer',
+                'nav'       => 'customer',
+                'adminName' => Session::get('admin_name', '管理员'),
             ]);
         }
 
@@ -119,8 +123,9 @@ class Customer extends BaseController
 
         if ($this->request->isGet()) {
             return view('customer/edit', [
-                'customer' => $row,
-                'nav'      => 'customer',
+                'customer'  => $row,
+                'nav'       => 'customer',
+                'adminName' => Session::get('admin_name', '管理员'),
             ]);
         }
 

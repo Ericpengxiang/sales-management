@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘 - 销售管理系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif; background:#f0f4f8; color:#1f2937; min-height:100vh; }
+        a { color:inherit; text-decoration:none; }
+        .layout { display:flex; min-height:100vh; }
+        .sidebar { width:220px; background:#111827; color:#e5e7eb; flex-shrink:0; padding:24px 0; }
+        .brand { padding:0 24px 20px; font-size:17px; font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+        .brand span { font-size:11px; display:block; color:#6b7280; font-weight:400; margin-top:2px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:12px 24px; font-size:14px; color:#9ca3af; transition:background .15s,color .15s; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+        .nav-item.active { background:#2563eb; color:#fff; }
+        .nav-icon { font-size:16px; width:20px; text-align:center; }
+        .nav-section { padding:16px 24px 6px; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.08em; }
+        .sidebar-footer { margin-top:auto; padding:16px 24px 0; border-top:1px solid rgba(255,255,255,.06); }
+        .admin-info { font-size:13px; color:#9ca3af; }
+        .admin-info strong { color:#fff; display:block; }
+        .logout-btn { display:block; margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.15); color:#f87171; border-radius:6px; font-size:13px; text-align:center; }
+        .logout-btn:hover { background:rgba(239,68,68,.25); }
+        .main { flex:1; padding:24px 28px 40px; min-width:0; }
+        .page-title { font-size:22px; font-weight:700; margin-bottom:20px; color:#111827; }
+        .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+        @media(max-width:1100px){ .stats{grid-template-columns:repeat(2,1fr);} }
+        .stat-card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:1px solid #e5e7eb; padding:20px; display:flex; align-items:center; gap:16px; }
+        .stat-icon { width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+        .stat-icon.blue { background:linear-gradient(135deg,#3b82f6,#2563eb); }
+        .stat-icon.green { background:linear-gradient(135deg,#10b981,#059669); }
+        .stat-icon.orange { background:linear-gradient(135deg,#f59e0b,#d97706); }
+        .stat-icon.purple { background:linear-gradient(135deg,#8b5cf6,#7c3aed); }
+        .stat-icon.red { background:linear-gradient(135deg,#ef4444,#dc2626); }
+        .stat-icon.teal { background:linear-gradient(135deg,#14b8a6,#0d9488); }
+        .stat-info { flex:1; min-width:0; }
+        .stat-label { font-size:13px; color:#6b7280; margin-bottom:4px; }
+        .stat-value { font-size:26px; font-weight:700; color:#111827; line-height:1; }
+        .stat-sub { font-size:12px; color:#9ca3af; margin-top:4px; }
+        .charts-row { display:grid; grid-template-columns:2fr 1fr; gap:18px; margin-bottom:18px; }
+        @media(max-width:1000px){ .charts-row{grid-template-columns:1fr;} }
+        .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:1px solid #e5e7eb; padding:20px; }
+        .card-title { font-size:15px; font-weight:600; color:#111827; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; }
+        .chart-box { height:280px; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#f9fafb; padding:10px 12px; text-align:left; font-weight:600; color:#6b7280; border-bottom:1px solid #e5e7eb; white-space:nowrap; }
+        td { padding:10px 12px; border-bottom:1px solid #f3f4f6; color:#374151; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:#f9fafb; }
+        .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-pending  { background:#fef3c7; color:#92400e; }
+        .badge-confirmed{ background:#dbeafe; color:#1e40af; }
+        .badge-shipped  { background:#ede9fe; color:#5b21b6; }
+        .badge-done     { background:#d1fae5; color:#065f46; }
+        .badge-cancel   { background:#fee2e2; color:#991b1b; }
+        .amount { font-weight:600; color:#2563eb; }
+        .bottom-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+        @media(max-width:900px){ .bottom-row{grid-template-columns:1fr;} }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+        <div class="nav-section">主菜单</div>
+        <a class="nav-item active" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+        <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+        <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+        <a class="nav-item" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+        <div class="sidebar-footer">
+            <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+            <a class="logout-btn" href="/login/logout">退出登录</a>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="page-title">仪表盘</div>
+
+        <!-- 统计卡片 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon blue">📋</div>
+                <div class="stat-info">
+                    <div class="stat-label">订单总数</div>
+                    <div class="stat-value">{$orderStats.total_orders}</div>
+                    <div class="stat-sub">今日新增 {$orderStats.today_orders} 单</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">💰</div>
+                <div class="stat-info">
+                    <div class="stat-label">累计销售额</div>
+                    <div class="stat-value">¥{:number_format($orderStats['total_amount'],0)}</div>
+                    <div class="stat-sub">本月 ¥{:number_format($orderStats['month_amount'],0)}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">👥</div>
+                <div class="stat-info">
+                    <div class="stat-label">客户总数</div>
+                    <div class="stat-value">{$customerStats.total}</div>
+                    <div class="stat-sub">活跃客户 {$customerStats.active} 人</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple">📦</div>
+                <div class="stat-info">
+                    <div class="stat-label">产品数量</div>
+                    <div class="stat-value">{$productCount}</div>
+                    <div class="stat-sub">{if condition="$lowStock > 0"}⚠ {$lowStock} 款库存不足{else}库存充足{/if}</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon teal">⏳</div>
+                <div class="stat-info">
+                    <div class="stat-label">待处理订单</div>
+                    <div class="stat-value">{$orderStats.pending}</div>
+                    <div class="stat-sub">需及时跟进</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">✅</div>
+                <div class="stat-info">
+                    <div class="stat-label">已完成订单</div>
+                    <div class="stat-value">{$orderStats.completed}</div>
+                    <div class="stat-sub">本月 {$orderStats.month_orders} 单</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">⭐</div>
+                <div class="stat-info">
+                    <div class="stat-label">VIP 客户</div>
+                    <div class="stat-value">{$customerStats.vip}</div>
+                    <div class="stat-sub">今日新增 {$customerStats.today} 人</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">📅</div>
+                <div class="stat-info">
+                    <div class="stat-label">本月订单数</div>
+                    <div class="stat-value">{$orderStats.month_orders}</div>
+                    <div class="stat-sub">今日 {$orderStats.today_orders} 单</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图表行 -->
+        <div class="charts-row">
+            <div class="card">
+                <div class="card-title">近6个月销售趋势</div>
+                <div class="chart-box" id="trendChart"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">产品销量 Top5</div>
+                <div class="chart-box" id="topChart"></div>
+            </div>
+        </div>
+
+        <!-- 底部行 -->
+        <div class="bottom-row">
+            <div class="card">
+                <div class="card-title">最近订单</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>订单编号</th>
+                                <th>客户</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {volist name="recentOrders" id="o"}
+                            <tr>
+                                <td><a href="/order/detail/{$o.id}" style="color:#2563eb">{$o.order_no}</a></td>
+                                <td>{$o.customer.name|default='—'}</td>
+                                <td class="amount">¥{:number_format($o['total_amount'],2)}</td>
+                                <td>
+                                    <span class="badge badge-{$o.status|default=0}{:'-'}{:isset($statusClass)?'':''}"
+                                          style="background:{$o.status==0?'#fef3c7':($o.status==1?'#dbeafe':($o.status==2?'#ede9fe':($o.status==3?'#d1fae5':'#fee2e2')))};color:{$o.status==0?'#92400e':($o.status==1?'#1e40af':($o.status==2?'#5b21b6':($o.status==3?'#065f46':'#991b1b')))}">
+                                        {$o.status_text}
+                                    </span>
+                                </td>
+                            </tr>
+                            {/volist}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">客户等级分布</div>
+                <div class="chart-box" id="levelChart"></div>
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+var trendData  = {$trend|raw};
+var topData    = {$topProducts|raw};
+
+// 趋势图
+var trendChart = echarts.init(document.getElementById('trendChart'));
+trendChart.setOption({
+    tooltip: { trigger:'axis', formatter: function(p){ return p[0].name + '<br>销售额：¥' + p[0].value.toLocaleString() + '<br>订单数：' + p[1].value; } },
+    legend: { data:['销售额','订单数'], top:0 },
+    grid: { left:60, right:20, top:30, bottom:30 },
+    xAxis: { type:'category', data: trendData.map(function(d){return d.month;}), axisLine:{lineStyle:{color:'#e5e7eb'}}, axisLabel:{color:'#6b7280'} },
+    yAxis: [
+        { type:'value', name:'金额(元)', axisLabel:{color:'#6b7280', formatter:function(v){return v>=10000?(v/10000).toFixed(0)+'万':v;}}, splitLine:{lineStyle:{color:'#f3f4f6'}} },
+        { type:'value', name:'订单数', axisLabel:{color:'#6b7280'}, splitLine:{show:false} }
+    ],
+    series: [
+        { name:'销售额', type:'bar', data: trendData.map(function(d){return d.amount;}), itemStyle:{color:'#3b82f6',borderRadius:[4,4,0,0]}, barMaxWidth:40 },
+        { name:'订单数', type:'line', yAxisIndex:1, data: trendData.map(function(d){return d.count;}), itemStyle:{color:'#10b981'}, lineStyle:{width:2}, symbol:'circle', symbolSize:6 }
+    ]
+});
+
+// Top5产品
+var topChart = echarts.init(document.getElementById('topChart'));
+topChart.setOption({
+    tooltip: { trigger:'axis', axisPointer:{type:'shadow'} },
+    grid: { left:100, right:20, top:10, bottom:20 },
+    xAxis: { type:'value', axisLabel:{color:'#6b7280'}, splitLine:{lineStyle:{color:'#f3f4f6'}} },
+    yAxis: { type:'category', data: topData.map(function(d){return d.product_name.length>8?d.product_name.slice(0,8)+'…':d.product_name;}), axisLabel:{color:'#374151'} },
+    series: [{ type:'bar', data: topData.map(function(d){return d.total_qty;}), itemStyle:{color:'#8b5cf6',borderRadius:[0,4,4,0]}, barMaxWidth:24 }]
+});
+
+// 客户等级饼图
+var levelChart = echarts.init(document.getElementById('levelChart'));
+levelChart.setOption({
+    tooltip: { trigger:'item', formatter:'{b}: {c} ({d}%)' },
+    legend: { bottom:0, data:['VIP','高级','普通'] },
+    series: [{
+        type:'pie', radius:['40%','70%'], center:['50%','45%'],
+        data: [
+            { value: {$customerStats.vip}, name:'VIP', itemStyle:{color:'#f59e0b'} },
+            { value: {: $customerStats['total'] - $customerStats['vip'] - ($customerStats['total'] - $customerStats['active'] - $customerStats['vip'])}, name:'高级', itemStyle:{color:'#3b82f6'} },
+            { value: {: $customerStats['total'] - $customerStats['vip']}, name:'普通', itemStyle:{color:'#10b981'} }
+        ],
+        label: { formatter:'{b}\n{d}%' }
+    }]
+});
+
+window.addEventListener('resize', function(){ trendChart.resize(); topChart.resize(); levelChart.resize(); });
+</script>
+</body>
+</html>

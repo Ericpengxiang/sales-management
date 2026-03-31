@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 销售管理系统</title>
+    <style>
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:-apple-system,'Noto Sans SC','Microsoft YaHei',sans-serif; background:#f0f4f8; color:#1f2937; min-height:100vh; }
+        a { color:inherit; text-decoration:none; }
+        .layout { display:flex; min-height:100vh; }
+        .sidebar { width:220px; background:#111827; color:#e5e7eb; flex-shrink:0; padding:24px 0; }
+        .brand { padding:0 24px 20px; font-size:17px; font-weight:700; color:#fff; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:16px; }
+        .brand span { font-size:11px; display:block; color:#6b7280; font-weight:400; margin-top:2px; }
+        .nav-item { display:flex; align-items:center; gap:10px; padding:12px 24px; font-size:14px; color:#9ca3af; transition:background .15s,color .15s; }
+        .nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+        .nav-item.active { background:#2563eb; color:#fff; }
+        .nav-icon { font-size:16px; width:20px; text-align:center; }
+        .nav-section { padding:16px 24px 6px; font-size:11px; color:#4b5563; text-transform:uppercase; letter-spacing:.08em; }
+        .sidebar-footer { margin-top:auto; padding:16px 24px 0; border-top:1px solid rgba(255,255,255,.06); }
+        .admin-info { font-size:13px; color:#9ca3af; }
+        .admin-info strong { color:#fff; display:block; }
+        .logout-btn { display:block; margin-top:10px; padding:8px 12px; background:rgba(239,68,68,.15); color:#f87171; border-radius:6px; font-size:13px; text-align:center; }
+        .main { flex:1; padding:24px 28px 40px; min-width:0; }
+        .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+        .page-title { font-size:22px; font-weight:700; color:#111827; }
+        .btn { display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:8px; font-size:14px; font-weight:500; cursor:pointer; border:none; }
+        .btn-primary { background:#2563eb; color:#fff; }
+        .btn-primary:hover { opacity:.9; }
+        .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+        .filter-bar input, .filter-bar select { padding:8px 12px; border:1.5px solid #d1d5db; border-radius:8px; font-size:13px; outline:none; }
+        .filter-bar input:focus, .filter-bar select:focus { border-color:#2563eb; }
+        .btn-filter { background:#f3f4f6; color:#374151; border:1.5px solid #d1d5db; }
+        .card { background:#fff; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); border:1px solid #e5e7eb; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th { background:#f9fafb; padding:11px 14px; text-align:left; font-weight:600; color:#6b7280; border-bottom:1px solid #e5e7eb; white-space:nowrap; }
+        td { padding:11px 14px; border-bottom:1px solid #f3f4f6; color:#374151; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:#f9fafb; }
+        .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+        .badge-pending  { background:#fef3c7; color:#92400e; }
+        .badge-confirmed{ background:#dbeafe; color:#1e40af; }
+        .badge-shipped  { background:#ede9fe; color:#5b21b6; }
+        .badge-done     { background:#d1fae5; color:#065f46; }
+        .badge-cancel   { background:#fee2e2; color:#991b1b; }
+        .amount { font-weight:600; color:#2563eb; }
+        .actions { display:flex; gap:6px; }
+        .btn-sm { padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; border:1px solid #d1d5db; background:#fff; color:#374151; }
+        .btn-sm:hover { background:#f3f4f6; }
+        .btn-danger { border-color:#fca5a5; color:#dc2626; }
+        .btn-danger:hover { background:#fef2f2; }
+        .pagination-wrap { padding:14px 16px; border-top:1px solid #f3f4f6; }
+        .empty-tip { text-align:center; color:#9ca3af; padding:40px 0; font-size:14px; }
+        /* 状态下拉 */
+        .status-select { padding:3px 6px; border:1px solid #d1d5db; border-radius:6px; font-size:12px; cursor:pointer; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">📊 销售管理系统<span>Sales Management</span></div>
+        <div class="nav-section">主菜单</div>
+        <a class="nav-item" href="/dashboard"><span class="nav-icon">🏠</span>仪表盘</a>
+        <a class="nav-item" href="/customer"><span class="nav-icon">👥</span>客户管理</a>
+        <a class="nav-item" href="/product"><span class="nav-icon">📦</span>产品管理</a>
+        <a class="nav-item active" href="/order"><span class="nav-icon">📋</span>订单管理</a>
+        <div class="sidebar-footer">
+            <div class="admin-info"><strong>{$adminName}</strong>管理员</div>
+            <a class="logout-btn" href="/login/logout">退出登录</a>
+        </div>
+    </aside>
+    <main class="main">
+        <div class="page-header">
+            <div class="page-title">订单管理</div>
+            <a class="btn btn-primary" href="/order/add">＋ 新建订单</a>
+        </div>
+        <form class="filter-bar" method="get" action="/order">
+            <input type="text" name="keyword" value="{$keyword|default=''}" placeholder="搜索订单编号">
+            <select name="status">
+                <option value="">全部状态</option>
+                <option value="0" {if condition="$status === '0'"}selected{/if}>待确认</option>
+                <option value="1" {if condition="$status === '1'"}selected{/if}>已确认</option>
+                <option value="2" {if condition="$status === '2'"}selected{/if}>已发货</option>
+                <option value="3" {if condition="$status === '3'"}selected{/if}>已完成</option>
+                <option value="4" {if condition="$status === '4'"}selected{/if}>已取消</option>
+            </select>
+            <button type="submit" class="btn btn-filter">筛选</button>
+        </form>
+        <div class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>订单编号</th>
+                            <th>客户</th>
+                            <th>金额</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {if condition="$listTotal == 0"}
+                        <tr><td colspan="7"><div class="empty-tip">暂无订单数据，请点击右上角新建订单。</div></td></tr>
+                        {else /}
+                        {volist name="list" id="vo" key="idx"}
+                        <tr>
+                            <td>{: $pageStart + $idx + 1 }</td>
+                            <td><a href="/order/detail/{$vo.id}" style="color:#2563eb;font-weight:500">{$vo.order_no}</a></td>
+                            <td>{$vo.customer.name|default='—'}<br><small style="color:#9ca3af">{$vo.customer.company|default=''}</small></td>
+                            <td class="amount">¥{:number_format($vo['total_amount'],2)}</td>
+                            <td>
+                                <span class="badge badge-{$vo.status==0?'pending':($vo.status==1?'confirmed':($vo.status==2?'shipped':($vo.status==3?'done':'cancel')))}">
+                                    {$vo.status_text}
+                                </span>
+                            </td>
+                            <td style="color:#6b7280">{:date('Y-m-d H:i', is_numeric($vo['create_time']) ? (int)$vo['create_time'] : strtotime($vo['create_time']))}</td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn-sm" href="/order/detail/{$vo.id}">详情</a>
+                                    {if condition="$vo.status < 4"}
+                                    <select class="status-select" onchange="updateStatus({$vo.id}, this.value)">
+                                        <option value="">改状态</option>
+                                        <option value="0">待确认</option>
+                                        <option value="1">已确认</option>
+                                        <option value="2">已发货</option>
+                                        <option value="3">已完成</option>
+                                        <option value="4">已取消</option>
+                                    </select>
+                                    {/if}
+                                    <button class="btn-sm btn-danger" onclick="deleteOrder({$vo.id})">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {/volist}
+                        {/if}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-wrap">{$page|raw}</div>
+        </div>
+    </main>
+</div>
+<script>
+function updateStatus(id, status) {
+    if (!status) return;
+    if (!confirm('确定更新订单状态？')) return;
+    var fd = new FormData();
+    fd.append('status', status);
+    fetch('/order/status/' + id, { method:'POST', body:fd, credentials:'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if(res.code===0) location.reload(); else alert(res.msg); });
+}
+function deleteOrder(id) {
+    if (!confirm('确定删除该订单？此操作不可恢复。')) return;
+    fetch('/order/delete/' + id, { method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}, credentials:'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){ if(res.code===0) location.reload(); else alert(res.msg); });
+}
+</script>
+</body>
+</html>
